@@ -86,11 +86,6 @@ header{grid-column:1/-1}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.06)}}
 .full h2{font-size:clamp(44px,10vmin,84px);font-weight:900;line-height:1.05;margin:0}
 .go{min-height:76px;padding:0 44px;border-radius:24px;background:var(--sun);color:var(--ink);box-shadow:0 7px 0 #d99a00;font-size:30px;font-weight:900}
-#setup{background:var(--sand)}
-.who{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
-.who label{display:grid;justify-items:center;gap:8px;font-weight:700}
-.who svg{width:min(34vw,220px);height:min(34vw,220px)}
-.who input{width:min(38vw,220px);height:56px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:700 24px Rubik,Arial,sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
 @media(max-width:500px){.pl button{padding-inline:4px 10px}}
 @media(orientation:landscape) and (max-height:900px) and (min-width:700px){#ans.three{grid-template-columns:repeat(3,minmax(0,1fr))}#ans.one{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -102,7 +97,6 @@ header{grid-column:1/-1}
 <div class="set">
 <button class="tog" id="help">ברווזים</button>
 <button class="tog" id="snd">צליל</button>
-<button class="tog" id="names">שמות</button>
 </div>
 </header>
 <div id="scene">
@@ -116,12 +110,11 @@ header{grid-column:1/-1}
 <div id="foot"><div id="ans"></div><div id="prog" aria-hidden="true"></div></div>
 </div>
 <div class="full" id="card" hidden><svg viewBox="0 0 100 100" aria-hidden="true"></svg><h2></h2><button class="go">אני מוכנה!</button></div>
-<div class="full" id="setup" hidden><h2>מי משחקת?</h2><div class="who"><label><svg id="s0" viewBox="0 0 100 100" aria-hidden="true"></svg><input id="n0" maxlength="12" autocomplete="off" placeholder="שם" aria-label="שם השחקנית הגדולה"></label><label><svg id="s1" viewBox="0 0 100 100" aria-hidden="true"></svg><input id="n1" maxlength="12" autocomplete="off" placeholder="שם" aria-label="שם השחקנית הקטנה"></label></div><button class="go">מתחילות!</button></div>
 <div id="win" class="full" hidden><svg id="big" viewBox="0 0 100 100" aria-hidden="true"></svg><h2>כל הכבוד!</h2><p>פתרתן יחד 10 תרגילים. אמא ברווזה קיבלה כובע חדש.</p><button id="next" class="go">עוד סיבוב</button></div>
 <script>
 {
 // Raise V on every release: open tablets see the new number and refresh between turns.
-const V='2';
+const V='3';
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
 const HATS=['',
 '<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
@@ -132,22 +125,20 @@ const HATS=['',
 '<path d="M16 17Q16-7 34-7T52 17Z" fill="#2f7de0"/><path d="M14 13H54V21H14Z" fill="#fff"/><circle cx="34" cy="-9" r="6" fill="#fff"/>'];
 const duck=(c,d,hat='')=>`<path d="M20 60Q24 50 42 52 62 54 74 48 86 42 92 34 98 62 82 78 66 90 42 86 20 82 20 60Z" fill="${c}"/><path d="M22 70Q50 84 92 58 88 90 48 87 24 85 22 70Z" fill="${d}"/><circle cx="34" cy="35" r="20" fill="${c}"/><path d="M18 34Q4 34 4 41 10 48 21 44Z" fill="#ff7a1a"/><circle cx="28" cy="30" r="4" fill="#12343f"/><circle cx="26.700" cy="28.600" r="1.300" fill="#fff"/><path d="M48 62Q66 62 76 56 74 76 58 76 48 74 48 62Z" fill="${d}"/>${hat}`;
 
-const HAIR=['#9a6432','#5b3418'],COL=['#e8483a','#7a4fc9'];
+const HAIR=['#9a6432','#5b3418'],COL=['#7a4fc9','#e8483a'],NAMES=['עפרי','ניר'];
 function girl(i){
-  const h=HAIR[i],curls=[[22,40],[17,54],[21,68],[30,24],[44,15],[58,15],[71,24],[79,40],[84,54],[79,68],[30,76],[71,76]];
-  return (i?curls.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${h}"/>`).join('')
-    :`<path d="M50 8C22 8 18 32 18 50V96H82V50C82 32 78 8 50 8Z" fill="${h}"/><path d="M25 50V96M75 50V96" stroke="#7d4e24" stroke-width="2"/>`)
+  const h=HAIR[i],end=i?80:96;
+  return `<path d="M50 8C22 8 18 32 18 50V${end}H82V50C82 32 78 8 50 8Z" fill="${h}"/><path d="M25 50V${end}M75 50V${end}" stroke="${i?'#43240f':'#7d4e24'}" stroke-width="2"/>`
   +`<path d="M26 100Q28 80 50 80T74 100Z" fill="${COL[i]}"/><path d="M43 70h14v12q-7 7-14 0Z" fill="#f0b890"/><ellipse cx="50" cy="50" rx="24" ry="26" fill="#ffd0aa"/>`
-  +(i?[[32,30],[43,25],[55,25],[67,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${h}"/>`).join('')
-    :`<path d="M25 48Q26 22 50 21T75 48Q66 42 60 31 48 42 25 48Z" fill="${h}"/>`)
+  +`<path d="${i?'M25 48Q24 21 50 21T75 48L73 40H27Z':'M25 48Q26 22 50 21T75 48Q66 42 60 31 48 42 25 48Z'}" fill="${h}"/>`
   +`<circle cx="41" cy="51" r="3.500" fill="#12343f"/><circle cx="59" cy="51" r="3.500" fill="#12343f"/><circle cx="34" cy="60" r="4" fill="#ff9a8f"/><circle cx="66" cy="60" r="4" fill="#ff9a8f"/><path d="M42 62Q50 70 58 62" fill="none" stroke="#b5432f" stroke-width="2.500" stroke-linecap="round"/>`;
 }
 const NUM=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'];
 const PATH={1:['M30 42L55 15V125'],2:['M22 45C22 5 80 5 78 45C76 75 40 95 22 125H80'],3:['M25 28C40 5 78 12 74 42C72 62 55 66 45 66C60 66 80 74 78 97C74 130 35 132 22 108'],4:['M55 15L20 85H84','M62 55V125'],5:['M36 17L30 65C45 52 80 58 78 92C76 128 35 132 22 110','M36 17H76'],6:['M68 18C35 30 20 70 22 95C24 132 78 132 78 95C78 62 30 62 23 92'],7:['M22 17H78L42 125'],8:['M50 66C15 55 20 15 50 15C80 15 85 55 50 66C12 78 15 125 50 125C85 125 88 78 50 66'],9:['M77 48C75 82 22 80 22 47C22 8 78 8 78 48C78 85 65 110 50 125']};
-let S={names:null,turn:0,stars:[0,0],done:0,rounds:0,help:true,snd:true},P=null,busy=false,count=0,timers=[],last=['',''],update=false,spoke=false,idle=Date.now();
+let S={turn:0,stars:[0,0],done:0,rounds:0,help:true,snd:true},P=null,busy=false,count=0,timers=[],last=['',''],update=false,spoke=false,idle=Date.now();
 const later=(f,t)=>timers.push(setTimeout(f,t)),clear=()=>{timers.forEach(clearTimeout);timers=[]};
 const save=()=>{try{localStorage.setItem('duck-game-2',JSON.stringify(S))}catch{}};
-const name=i=>S.names?.[i]||['השחקנית הראשונה','השחקנית השנייה'][i];
+const name=i=>NAMES[i];
 
 let voice,utt;
 const pick=()=>{voice=window.speechSynthesis?.getVoices().find(v=>/^(he|iw)/i.test(v.lang))};
@@ -191,7 +182,7 @@ function words(){
 const Y=['#ffd23c','#f5ae14'],K=['#ff9a8f','#f0685b'];
 function controls(){
   $('pl').innerHTML=[0,1].map(i=>`<button data-i="${i}" style="--p:${COL[i]}" aria-pressed="${i===S.turn}"><svg viewBox="0 0 100 100" aria-hidden="true">${girl(i)}</svg><span></span></button>`).join('');
-  $('pl').querySelectorAll('span').forEach((e,i)=>e.textContent=(S.names?.[i]||'')+' '+S.stars[i]);
+  $('pl').querySelectorAll('span').forEach((e,i)=>e.textContent=NAMES[i]+' '+S.stars[i]);
   $('help').setAttribute('aria-pressed',S.help);$('snd').setAttribute('aria-pressed',S.snd);
   $('prog').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<S.done?'on':''}"></i>`).join('');
   $('mama').innerHTML=duck('#fff','#d5ecf0',HATS[S.rounds?(S.rounds-1)%6+1:0]);
@@ -218,7 +209,7 @@ function number(){
 
 function draw(){
   clear();busy=false;idle=Date.now();
-  for(const i of['card','win','setup'])$(i).hidden=true;
+  for(const i of['card','win'])$(i).hidden=true;
   controls();
   const{k,a,b,c}=P,sp=(...l)=>l.map(x=>`<span class="${x==='?'?'q':/[+−]/.test(x)?'op':''}">${x}</span>`).join('');
   $('eq').innerHTML={add:()=>sp(a,'+',b,'=','?'),sub:()=>sp(a,'−',b,'=','?'),miss:()=>sp(a,'+','?','=',a+b),trace:()=>sp(a),count:()=>sp('?'),more:()=>''}[k]();
@@ -261,7 +252,7 @@ $('board').onpointerup=$('board').onpointercancel=e=>{
 
 function right(){
   busy=true;clear();
-  const who=S.turn,cheer=['יופי','נכון מאוד','מעולה','כל הכבוד'][R(4)]+(S.names?.[who]?`, ${S.names[who]}`:'')+'!';
+  const who=S.turn,cheer=['יופי','נכון מאוד','מעולה','כל הכבוד'][R(4)]+', '+NAMES[who]+'!';
   $('txt').textContent=cheer;tone([523,659,784]);later(()=>speak(cheer),350);
   const q=document.querySelector('#eq .q');if(q&&P.k!=='more')q.textContent=P.r;
   S.stars[who]++;S.done++;controls();
@@ -297,7 +288,7 @@ function turn(){
   if(refresh())return;
   clear();busy=true;idle=Date.now();controls();
   const i=S.turn,k=$('card');
-  $('win').hidden=$('setup').hidden=true;k.hidden=false;k.style.background=COL[i];
+  $('win').hidden=true;k.hidden=false;k.style.background=['#0f8fa3','#2f7de0'][i];
   k.querySelector('h2').textContent='התור של '+name(i)+'!';
   const s=k.querySelector('svg');s.innerHTML=girl(i);s.style.animation='none';s.getBoundingClientRect();s.style.animation='';
   speak('עכשיו התור של '+name(i));
@@ -317,9 +308,6 @@ $('pl').onclick=e=>{const b=e.target.closest('button');if(b){S.turn=+b.dataset.i
 $('help').onclick=()=>{S.help=!S.help;save();if(busy)controls();else draw()};
 $('snd').onclick=()=>{S.snd=!S.snd;if(!S.snd)window.speechSynthesis?.cancel();save();controls()};
 
-function setup(){clear();busy=true;$('card').hidden=$('win').hidden=true;$('setup').hidden=false;for(const i of[0,1]){$('s'+i).innerHTML=girl(i);$('n'+i).value=S.names?.[i]||''}}
-$('names').onclick=setup;
-$('setup').querySelector('.go').onclick=()=>{S.names=[0,1].map(i=>$('n'+i).value.trim());save();spoke=true;document.activeElement?.blur();turn()};
 
 // Updates: look for a newer V, then reload between turns so no exercise is cut off
 async function check(){
@@ -340,7 +328,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 
 try{const o=JSON.parse(localStorage.getItem('duck-game-2'));if(o)S={...S,...o}}catch{}
 controls();
-if(S.names)turn();else setup();
+turn();
 }
 </script>
 </body>
