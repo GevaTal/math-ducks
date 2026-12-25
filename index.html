@@ -77,6 +77,15 @@ header{grid-column:1/-1}
 #shelf .no svg{opacity:.35;filter:brightness(0)}
 .bit{position:fixed;z-index:9;width:14px;height:14px;border-radius:4px;pointer-events:none;transition:transform 1.3s cubic-bezier(.1,.7,.4,1),opacity 1.3s ease-in}
 @media(orientation:landscape) and (max-height:900px) and (min-width:700px){#app.wide #eq{font-size:clamp(34px,4vw,56px)}#app.wide{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}#shelf{grid-template-columns:repeat(8,minmax(0,1fr));width:94vw}#shelf svg{height:15vh}}
+#night{z-index:8;background:linear-gradient(#0d1440,#2b2f77);color:#fff}
+#night h2{font-size:clamp(30px,6.500vmin,56px);margin:0}#night p{font-size:clamp(20px,3.500vmin,30px);margin:0;color:#ffe9b8}
+#bed{width:min(88vw,92vh);height:min(57.200vw,59.800vh);overflow:visible}
+#bed .z{animation:zz 4s ease-in-out infinite}#bed .z2{animation-delay:1.300s}#bed .z3{animation-delay:2.600s}
+#bed .st{animation:tw 3s ease-in-out infinite alternate}#bed .st:nth-child(odd){animation-delay:1.500s}
+#bed .br{animation:br 4s ease-in-out infinite;transform-origin:100px 130px}
+@keyframes zz{0%{opacity:0;transform:translate(0,6px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
+@keyframes br{50%{transform:scaleY(1.040)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .pl{display:flex;gap:8px}
 .pl button{display:flex;align-items:center;gap:6px;min-height:52px;padding:2px 12px 2px 6px;border-radius:16px;background:#fff;font-weight:700}
@@ -132,11 +141,12 @@ header{grid-column:1/-1}
 </div>
 <div class="full" id="card" hidden><svg viewBox="0 0 100 100" aria-hidden="true"></svg><h2></h2><button class="go">אני מוכנה!</button><div id="crew" aria-hidden="true"></div></div>
 <div class="full" id="hatch" hidden><h2></h2><svg id="egg" viewBox="0 0 100 110" role="button" aria-label="ביצה"></svg><button class="go">לאוסף שלי</button></div>
+<div class="full" id="night" hidden><h2></h2><svg id="bed" viewBox="0 0 200 130" role="img" aria-label="ישנות במיטה"></svg><p></p></div>
 <div class="full" id="album" hidden><h2></h2><div id="shelf"></div><button class="go">ממשיכות</button></div>
 <script>
 {
 // Raise V on every release: open tablets see the new number and refresh between turns.
-const V='14';
+const V='15';
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
 const HATS=['',
 '<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
@@ -151,7 +161,8 @@ const duck=(c,d,hat='')=>`<path d="M20 60Q24 50 42 52 62 54 74 48 86 42 92 34 98
 const TEAM={
   key:'duck-game-2',names:['עפרי','ניר'],pets:[['פיקו','עפריקו'],['נינוש']],boy:[false,false],together:'ממשיכות',
   hair:['#9a6432','#5b3418'],shade:['#7d4e24','#43240f'],cut:['long','bangs'],col:['#7a4fc9','#e8483a'],card:['#0f8fa3','#2f7de0'],shell:['#e4dbff','#ffd9d3'],skin:['#ffd0aa','#f0b890'],
-  five:false,say:'עפרי עוֹפְרִי|ניר נִיר|פיקו פִּיקוּ|עפריקו עוֹפְרִיקוּ|נינוש נִינוּשׁ'
+  five:false,say:'עפרי עוֹפְרִי|ניר נִיר|פיקו פִּיקוּ|עפריקו עוֹפְרִיקוּ|נינוש נִינוּשׁ',
+  sleep:'2026-12-26T06:30:00+02:00' // bedtime: the game sleeps until then
 };
 // TEAM-END
 const COL=TEAM.col,NAMES=TEAM.names,PETS=TEAM.pets;
@@ -218,7 +229,7 @@ const name=i=>NAMES[i];
 
 // The voice misreads Hebrew without vowel marks, so it gets every word with them. The screen does not.
 // A new spoken word must be added here.
-const VOWELS=Object.fromEntries(`כמה כַּמָּה|זה זֶה|ועוד וְעוֹד|עוד עוֹד|פחות פָּחוֹת|אפס אֶפֶס|אחת אַחַת|שתיים שְׁתַּיִם|שלוש שָׁלוֹשׁ|ארבע אַרְבַּע|חמש חָמֵשׁ|שש שֵׁשׁ|שבע שֶׁבַע|שמונה שְׁמוֹנֶה|תשע תֵּשַׁע|עשר עֶשֶׂר|שני שְׁנֵי|שלושה שְׁלוֹשָׁה|ארבעה אַרְבָּעָה|חמישה חֲמִשָּׁה|שישה שִׁשָּׁה|שבעה שִׁבְעָה|תשעה תִּשְׁעָה|עשרה עֲשָׂרָה|ברווז בַּרְוָז|אחד אֶחָד|ברווזים בַּרְוָזִים|הברווזים הַבַּרְוָזִים|הברווז הַבַּרְוָז|שוחים שׂוֹחִים|באגם בָּאֲגַם|באו בָּאוּ|יש יֵשׁ|עכשיו עַכְשָׁיו|אמא אִמָּא|ברווזה בַּרְוָזָה|ראתה רָאֲתָה|ואחר וְאַחַר|כך כָּךְ|היא הִיא|ביחד בְּיַחַד|היו הָיוּ|הלכו הָלְכוּ|לישון לִישׁוֹן|נשארו נִשְׁאֲרוּ|שיחקו שִׂחֲקוּ|לאכול לֶאֱכוֹל|מה מָה|חסר חָסֵר|פלוס פְּלוּס|או אוֹ|מינוס מִינוּס|יוצא יוֹצֵא|איזה אֵיזֶה|סימן סִימָן|מתאים מַתְאִים|קטן קָטָן|שווה שָׁוֶה|גדול גָּדוֹל|נכון נָכוֹן|לא לֹא|מספר מִסְפָּר|המספר הַמִּסְפָּר|בשורה בַּשּׁוּרָה|ציירי צַיְּרִי|את אֶת|פה פֹּה|מי מִי|ממי מִמִּי|יותר יוֹתֵר|צהובים צְהוּבִּים|ורודים וְרוּדִּים|הורודים הַוְּרוּדִּים|ובא וּבָא|ואחד וְאֶחָד|הלך הָלַךְ|איפה אֵיפֹה|בא בָּא|אחרי אַחֲרֵי|נקודות נְקוּדּוֹת|הכי הֲכִי|העיגול הָעִיגּוּל|המשולש הַמְּשׁוּלָּשׁ|הריבוע הָרִיבּוּעַ|הכוכב הַכּוֹכָב|הלב הַלֵּב|כמעט כִּמְעַט|ספרי סִפְרִי|ונסי וְנַסִּי|נסי נַסִּי|שוב שׁוּב|יופי יוֹפִי|מאוד מְאוֹד|מעולה מְעוּלֶּה|כל כֹּל|הכבוד הַכָּבוֹד|התור הַתּוֹר|של שֶׁל|קיבלה קִבְּלָה|כובע כּוֹבַע|חדש חָדָשׁ|בסירה בַּסִּירָה|לסירה לַסִּירָה|צריכים צְרִיכִים|להיות לִהְיוֹת|גררי גִּרְרִי|שחסר שֶׁחָסֵר|חסרים חֲסֵרִים|מדי מִדַּי|רעב רָעֵב|תני תְּנִי|לו לוֹ|עוגיות עוּגִיּוֹת|הוא הוּא|עדיין עֲדַיִן|מתחילים מַתְחִילִים|פוצצי פּוֹצְצִי|הבועות הַבּוּעוֹת|הבועה הַבּוּעָה|הזאת הַזֹּאת|ששוות שֶׁשָּׁווֹת|עם עִם|שימי שִׂימִי|משקולות מִשְׁקוֹלוֹת|בצד בַּצַּד|הריק הָרֵיק|עד עַד|שהמאזניים שֶׁהַמֹּאזְנַיִם|ישרים יְשָׁרִים|על עַל|קופץ קוֹפֵץ|קפיצה קְפִיצָה|קפיצות קְפִיצוֹת|הקפיצות הַקְּפִיצוֹת|שתי שְׁתֵּי|קדימה קָדִימָה|אחורה אֲחוֹרָה|לאן לְאָן|יגיע יַגִּיעַ|מצאי מִצְאִי|הזוגות הַזּוּגוֹת|לחצי לַחֲצִי|מהקטן מֵהַקָּטָן|לגדול לַגָּדוֹל|מהגדול מֵהַגָּדוֹל|לקטן לַקָּטָן|חברי חַבְּרִי|הנקודות הַנְּקוּדּוֹת|לפי לְפִי|הסדר הַסֵּדֶר|לך לָךְ|ביצה בֵּיצָה|עליה עָלֶיהָ|בקע בָּקַע|האוסף הָאוֹסֶף|פיראט פִּירָאט|נסיכה נְסִיכָה|חד חַד|קרן קֶרֶן|אסטרונאוט אַסְטְרוֹנָאוּט|גיבור גִּיבּוֹר|שף שֶׁף|בת בַּת|ים יָם|קוסם קוֹסֵם|דבורה דְּבוֹרָה|חיפושית חִיפּוּשִׁית|בלרינה בָּלֶרִינָה|דינוזאור דִּינוֹזָאוּר|אריה אַרְיֵה|פרפר פַּרְפַּר|שלג שֶׁלֶג|איש אִישׁ|רובוט רוֹבּוֹט|מזהב מִזָּהָב|צייר צַיֵּר|לחץ לְחַץ|ספור סְפוֹר|גרור גְּרוֹר|תן תֵּן|פוצץ פּוֹצֵץ|שים שִׂים|מצא מְצָא|חבר חַבֵּר|ונסה וְנַסֵּה|נסה נַסֵּה|${TEAM.say}`.split('|').map(x=>x.split(' ')));
+const VOWELS=Object.fromEntries(`כמה כַּמָּה|זה זֶה|ועוד וְעוֹד|עוד עוֹד|פחות פָּחוֹת|אפס אֶפֶס|אחת אַחַת|שתיים שְׁתַּיִם|שלוש שָׁלוֹשׁ|ארבע אַרְבַּע|חמש חָמֵשׁ|שש שֵׁשׁ|שבע שֶׁבַע|שמונה שְׁמוֹנֶה|תשע תֵּשַׁע|עשר עֶשֶׂר|שני שְׁנֵי|שלושה שְׁלוֹשָׁה|ארבעה אַרְבָּעָה|חמישה חֲמִשָּׁה|שישה שִׁשָּׁה|שבעה שִׁבְעָה|תשעה תִּשְׁעָה|עשרה עֲשָׂרָה|ברווז בַּרְוָז|אחד אֶחָד|ברווזים בַּרְוָזִים|הברווזים הַבַּרְוָזִים|הברווז הַבַּרְוָז|שוחים שׂוֹחִים|באגם בָּאֲגַם|באו בָּאוּ|יש יֵשׁ|עכשיו עַכְשָׁיו|אמא אִמָּא|ברווזה בַּרְוָזָה|ראתה רָאֲתָה|ואחר וְאַחַר|כך כָּךְ|היא הִיא|ביחד בְּיַחַד|היו הָיוּ|הלכו הָלְכוּ|לישון לִישׁוֹן|נשארו נִשְׁאֲרוּ|שיחקו שִׂחֲקוּ|לאכול לֶאֱכוֹל|מה מָה|חסר חָסֵר|פלוס פְּלוּס|או אוֹ|מינוס מִינוּס|יוצא יוֹצֵא|איזה אֵיזֶה|סימן סִימָן|מתאים מַתְאִים|קטן קָטָן|שווה שָׁוֶה|גדול גָּדוֹל|נכון נָכוֹן|לא לֹא|מספר מִסְפָּר|המספר הַמִּסְפָּר|בשורה בַּשּׁוּרָה|ציירי צַיְּרִי|את אֶת|פה פֹּה|מי מִי|ממי מִמִּי|יותר יוֹתֵר|צהובים צְהוּבִּים|ורודים וְרוּדִּים|הורודים הַוְּרוּדִּים|ובא וּבָא|ואחד וְאֶחָד|הלך הָלַךְ|איפה אֵיפֹה|בא בָּא|אחרי אַחֲרֵי|נקודות נְקוּדּוֹת|הכי הֲכִי|העיגול הָעִיגּוּל|המשולש הַמְּשׁוּלָּשׁ|הריבוע הָרִיבּוּעַ|הכוכב הַכּוֹכָב|הלב הַלֵּב|כמעט כִּמְעַט|ספרי סִפְרִי|ונסי וְנַסִּי|נסי נַסִּי|שוב שׁוּב|יופי יוֹפִי|מאוד מְאוֹד|מעולה מְעוּלֶּה|כל כֹּל|הכבוד הַכָּבוֹד|התור הַתּוֹר|של שֶׁל|קיבלה קִבְּלָה|כובע כּוֹבַע|חדש חָדָשׁ|בסירה בַּסִּירָה|לסירה לַסִּירָה|צריכים צְרִיכִים|להיות לִהְיוֹת|גררי גִּרְרִי|שחסר שֶׁחָסֵר|חסרים חֲסֵרִים|מדי מִדַּי|רעב רָעֵב|תני תְּנִי|לו לוֹ|עוגיות עוּגִיּוֹת|הוא הוּא|עדיין עֲדַיִן|מתחילים מַתְחִילִים|פוצצי פּוֹצְצִי|הבועות הַבּוּעוֹת|הבועה הַבּוּעָה|הזאת הַזֹּאת|ששוות שֶׁשָּׁווֹת|עם עִם|שימי שִׂימִי|משקולות מִשְׁקוֹלוֹת|בצד בַּצַּד|הריק הָרֵיק|עד עַד|שהמאזניים שֶׁהַמֹּאזְנַיִם|ישרים יְשָׁרִים|על עַל|קופץ קוֹפֵץ|קפיצה קְפִיצָה|קפיצות קְפִיצוֹת|הקפיצות הַקְּפִיצוֹת|שתי שְׁתֵּי|קדימה קָדִימָה|אחורה אֲחוֹרָה|לאן לְאָן|יגיע יַגִּיעַ|מצאי מִצְאִי|הזוגות הַזּוּגוֹת|לחצי לַחֲצִי|מהקטן מֵהַקָּטָן|לגדול לַגָּדוֹל|מהגדול מֵהַגָּדוֹל|לקטן לַקָּטָן|חברי חַבְּרִי|הנקודות הַנְּקוּדּוֹת|לפי לְפִי|הסדר הַסֵּדֶר|לך לָךְ|ביצה בֵּיצָה|עליה עָלֶיהָ|בקע בָּקַע|האוסף הָאוֹסֶף|פיראט פִּירָאט|נסיכה נְסִיכָה|חד חַד|קרן קֶרֶן|אסטרונאוט אַסְטְרוֹנָאוּט|גיבור גִּיבּוֹר|שף שֶׁף|בת בַּת|ים יָם|קוסם קוֹסֵם|דבורה דְּבוֹרָה|חיפושית חִיפּוּשִׁית|בלרינה בָּלֶרִינָה|דינוזאור דִּינוֹזָאוּר|אריה אַרְיֵה|פרפר פַּרְפַּר|שלג שֶׁלֶג|איש אִישׁ|רובוט רוֹבּוֹט|מזהב מִזָּהָב|צייר צַיֵּר|לחץ לְחַץ|ספור סְפוֹר|גרור גְּרוֹר|תן תֵּן|פוצץ פּוֹצֵץ|שים שִׂים|מצא מְצָא|חבר חַבֵּר|ונסה וְנַסֵּה|נסה נַסֵּה|לילה לַיְלָה|טוב טוֹב|גם גַּם|הולכים הוֹלְכִים|חלומות חֲלוֹמוֹת|מתוקים מְתוּקִים|נתראה נִתְרָאֶה|מחר מָחָר|בבוקר בַּבּוֹקֶר|${TEAM.say}`.split('|').map(x=>x.split(' ')));
 const vowels=t=>t.replace(/שמונה ברווזים|[א-ת]+(?:׳[א-ת]+)*/g,w=>w==='שמונה ברווזים'?'שְׁמוֹנָה בַּרְוָזִים':VOWELS[w]||w);
 // The texts speak to a girl; a boy gets them in masculine
 const MALE={ציירי:'צייר',לחצי:'לחץ',ספרי:'ספור',גררי:'גרור',תני:'תן',פוצצי:'פוצץ',שימי:'שים',מצאי:'מצא',חברי:'חבר',ונסי:'ונסה',נסי:'נסה',מוכנה:'מוכן'};
@@ -699,13 +710,38 @@ $('help').onclick=()=>{S.help=!S.help;save();if(busy)controls();else draw()};
 $('snd').onclick=()=>{S.snd=!S.snd;if(!S.snd)window.speechSynthesis?.cancel();save();controls()};
 
 
+// Bedtime
+const asleep=()=>!!TEAM.sleep&&Date.now()<Date.parse(TEAM.sleep);
+const start=()=>S.hatch===null?turn():hatch();
+function night(){
+  clear();busy=true;P=null;$('card').hidden=$('hatch').hidden=$('album').hidden=true;
+  const n=$('night'),pets=PETS.map(l=>l[0]),h='לילה טוב '+pets[0]+', לילה טוב '+pets[1]+'!',p='גם הברווזים הולכים לישון. חלומות מתוקים, נתראה מחר בבוקר!';
+  n.hidden=false;n.querySelector('h2').textContent=h;n.querySelector('p').textContent=p;
+  // Closed eyes: cover the open ones with skin and draw lashes
+  const head=(i,x)=>`<g transform="translate(${x} 38) scale(.6)">${girl(i)}<g fill="${TEAM.skin[0]}"><circle cx="41" cy="51" r="5.500"/><circle cx="59" cy="51" r="5.500"/></g><path d="M36 51Q41 56 46 51M54 51Q59 56 64 51" fill="none" stroke="#12343f" stroke-width="2.200" stroke-linecap="round"/></g>`;
+  const cap='<path d="M14 24Q30 2 56 16L80 4Q66 26 54 28 34 20 14 24Z" fill="#7a4fc9"/><path d="M14 25Q34 15 55 28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="81" cy="4" r="6" fill="#fff"/>';
+  const bird=(c,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${duck(...c,cap)}<circle cx="28" cy="32" r="6" fill="${c[0]}"/><path d="M23 32Q28 37 33 32" fill="none" stroke="#12343f" stroke-width="2.500" stroke-linecap="round"/></g>`;
+  const z=(x,y,k)=>`<g class="z z${k}"><text x="${x}" y="${y}" font-size="${6+k*2}" font-weight="900" fill="#ffe9b8">z</text></g>`;
+  $('bed').innerHTML=[[12,10],[38,22],[62,6],[92,16],[120,5],[185,42],[8,44],[142,28]].map(([x,y])=>`<g class="st"><g transform="translate(${x} ${y}) scale(.28)" fill="#ffd23c">${STAR}</g></g>`).join('')
+    +'<path d="M172 4A15 15 0 1 0 184 26 13 13 0 0 1 172 4Z" fill="#ffe9b8"/>'
+    +'<rect x="14" y="52" width="172" height="76" rx="12" fill="#8a5a33"/><rect x="22" y="58" width="74" height="42" rx="14" fill="#fff"/><rect x="104" y="58" width="74" height="42" rx="14" fill="#fff"/>'
+    +head(0,29)+head(1,111)+bird(Y,86,64,.27)
+    +'<g class="br"><path d="M10 96Q55 86 100 94T190 96V130H10Z" fill="#5b8def"/><path d="M10 96Q55 86 100 94T190 96V104Q145 94 100 102T10 104Z" fill="#fff"/><g fill="#ffd23c">'
+    +[[35,116],[70,111],[105,118],[140,112],[172,118]].map(([x,y])=>`<g transform="translate(${x} ${y}) scale(.45)">${STAR}</g>`).join('')+'</g></g>'
+    +bird(K,12,106,.24)+bird(B,164,106,.24)+z(74,44,1)+z(80,36,2)+z(87,27,3)+z(156,48,1)+z(162,40,2);
+  // Safari speaks only after a tap, so a tap says it too
+  const say=()=>{tone([523,392,440,330,392,262]);later(()=>speak(h+' '+p),900)};
+  n.onclick=()=>{clear();say()};say();
+}
+setInterval(()=>{if($('night').hidden){if(asleep()&&!$('card').hidden)night()}else if(!asleep()){$('night').hidden=true;start()}},20000);
+
 // Updates: look for a newer V, then reload between turns so no exercise is cut off
 async function check(){
   try{
     const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const v=(await r.text()).match(/const V='(\d+)'/)?.[1];
     if(v&&+v>+V)update=v;
-    if(update&&(!$('card').hidden||(P&&Date.now()-idle>120000)))refresh();
+    if(update&&(!$('card').hidden||!$('night').hidden||(P&&Date.now()-idle>120000)))refresh();
   }catch{}
 }
 function refresh(){
@@ -718,7 +754,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 
 try{const o=JSON.parse(localStorage.getItem(TEAM.key));if(o)S={...S,...o}}catch{}
 controls();
-if(S.hatch===null)turn();else hatch();
+if(asleep())night();else start();
 }
 </script>
 </body>
