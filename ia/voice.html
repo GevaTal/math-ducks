@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>בדיקת הגייה</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:20px;background:#ffe9b8;color:#12343f;font:700 22px Arial,sans-serif;text-align:center}div{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:600px;margin:auto}button{height:110px;border:0;border-radius:22px;background:#ffd23c;font:900 48px Arial;color:inherit}</style></head>
+<body><p>איזה מספר נשמע נכון?</p><div></div>
+<script>
+const names=["אַלְמָא", "אַלְמַה", "עַ֫לְמָה", "אָלְמָה", "אל מה", "אַל־מָה", "עלמה", "Alma"];
+let u;
+document.querySelector('div').innerHTML=names.map((_,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
+document.querySelector('div').onclick=e=>{
+  const i=e.target.dataset.i;if(i===undefined)return;
+  // Same voice settings as the game, in both places the name is said
+  const n=names[i],y=speechSynthesis;y.cancel();
+  u=new SpeechSynthesisUtterance(`עכשיו התור של ${n}. כל הכבוד, ${n}!`);u.lang='he-IL';u.rate=.9;
+  const v=y.getVoices().find(v=>/^(he|iw)/i.test(v.lang));if(v)u.voice=v;y.speak(u);
+};
+</script></body></html>
