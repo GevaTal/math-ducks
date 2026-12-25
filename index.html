@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>חשבון עם ברווזים</title>
+<meta name="claude:search" content="Hebrew math game for first graders: addition and subtraction up to 10. Ducklings swim into a pond or swim away, and the child taps the right answer from four big buttons. Ten right answers finish a round and the mother duck gets a new hat. Bright turquoise pond with yellow ducks. Also: משחק חשבון, חיבור וחיסור, כיתה א.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#12343f;--water:#23b5c4;--deep:#0f8fa3;--sun:#ffd23c;--coral:#ff5d4d;--sand:#ffe9b8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font:500 17px/1.3 Rubik,Arial,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 16px}
+h1{font-size:24px;font-weight:900;margin:0}
+.set{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;background:#fff;border-radius:14px;padding:3px}
+.seg button,.tog{min-height:44px;padding:0 13px;border-radius:11px;background:none;font-weight:700}
+.tog{background:#fff}
+[aria-pressed=true]{background:var(--ink)!important;color:#fff}
+#scene{position:relative;overflow:hidden;background:linear-gradient(#bdeef5 0 0) top/100% 30% no-repeat,linear-gradient(var(--water),var(--deep)) bottom/100% 70% no-repeat}
+#back{position:absolute;inset:0 0 auto;width:100%;height:31%}
+#mama{position:absolute;left:4%;top:8%;height:26%;aspect-ratio:1;overflow:visible}
+#pond{position:absolute;inset:36% 4% 5%;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:2%}
+.cell{position:relative;display:grid;place-items:center}
+.cell::before{content:"";position:absolute;bottom:10%;width:70%;height:20%;border-radius:50%;border:3px solid #ffffff70}
+.duck{position:relative;width:100%;height:100%;padding:0;background:none;transition:transform 1.1s cubic-bezier(.3,.7,.4,1)}
+.duck svg{width:100%;height:100%;display:block;overflow:visible}
+.duck.out{transform:translateX(110vw)}
+.duck.flip svg{transform:scaleX(-1)}
+.duck b{position:absolute;left:50%;bottom:8%;translate:-20% 0;min-width:1.6em;border-radius:1em;background:#fff;font-size:clamp(18px,3vmin,30px);line-height:1.6;font-weight:900}
+.duck b:empty{display:none}
+#work{padding:12px 16px 4px;text-align:center}
+#eq{direction:ltr;font-weight:900;font-size:clamp(52px,11vmin,104px);line-height:1.05;display:flex;justify-content:center;gap:.28em}
+#eq .q{min-width:1.3em;border-radius:.22em;background:#fff;color:var(--coral)}
+#eq .op{color:var(--coral)}
+#say{min-height:1.4em;font-weight:700;font-size:20px;margin:6px 0 0}
+#foot{padding:6px 16px 16px}
+#ans{direction:ltr;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:760px;margin:auto}
+#ans button{height:clamp(72px,14vmin,124px);border-radius:24px;background:var(--sun);box-shadow:0 7px 0 #d99a00;font-size:clamp(38px,8vmin,68px);font-weight:900}
+#ans button:active{transform:translateY(5px);box-shadow:0 2px 0 #d99a00}
+#ans .no{background:#ecd9ae;box-shadow:none;color:#8b7c5a;animation:no .35s}
+#ans .yes{background:#fff;box-shadow:0 7px 0 var(--coral)}
+@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#prog{display:flex;justify-content:center;gap:7px;margin-top:16px}
+#prog i{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #e2bd6c}
+#prog i.on{background:var(--coral);border-color:var(--coral)}
+#win{position:fixed;inset:0;background:var(--water);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+#win[hidden]{display:none}
+#win svg{height:min(46vh,70vw);aspect-ratio:1;overflow:visible;margin-top:30px}
+#win h2{font-size:clamp(40px,9vmin,72px);font-weight:900;line-height:1.05;margin:0}
+#win p{font-size:22px;font-weight:700;margin:0}
+#next{min-height:72px;padding:0 40px;border-radius:24px;background:var(--sun);box-shadow:0 7px 0 #d99a00;font-size:28px;font-weight:900}
+@media(orientation:landscape) and (max-height:900px) and (min-width:700px){
+#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1.5fr) minmax(0,1fr)}
+header{grid-column:1/-1}
+#scene{grid-row:2/4}
+#work{align-self:center}
+#eq{font-size:clamp(44px,7.2vw,92px)}
+#ans{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:500px){h1{display:none}.set{justify-content:center;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1>חשבון עם ברווזים</h1>
+<div class="set">
+<div class="seg" id="ops" role="group" aria-label="סוג תרגיל"><button data-v="add">חיבור</button><button data-v="sub">חיסור</button><button data-v="mix">גם וגם</button></div>
+<div class="seg" id="maxs" role="group" aria-label="עד כמה"><button data-v="5">עד 5</button><button data-v="10">עד 10</button></div>
+<button class="tog" id="help">ברווזים</button>
+<button class="tog" id="snd">צליל</button>
+</div>
+</header>
+<div id="scene">
+<svg id="back" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120Q180 40 380 110T760 90T1000 120V200H0Z" fill="#9bdc8a"/><path d="M0 160Q250 100 520 150T1000 140V200H0Z" fill="#5fbf63"/></svg>
+<svg id="mama" viewBox="0 0 100 100" aria-hidden="true"></svg>
+<div id="pond" dir="ltr"></div>
+</div>
+<div id="work"><div id="eq"></div><p id="say" aria-live="polite"></p></div>
+<div id="foot"><div id="ans"></div><div id="prog" aria-hidden="true"></div></div>
+</div>
+<div id="win" hidden><svg id="big" viewBox="0 0 100 100" aria-hidden="true"></svg><h2>כל הכבוד!</h2><p>פתרת 10 תרגילים. אמא ברווזה קיבלה כובע חדש.</p><button id="next">עוד סיבוב</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
+const HATS=['',
+'<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
+'<path d="M18 17 15-5 26 5 33-10 40 5 51-5 48 17Z" fill="#ffb400" stroke="#d98a00" stroke-width="2"/><circle cx="33" cy="9" r="3.5" fill="#ff5d4d"/>',
+'<g fill="#ff7fb0"><circle cx="34" cy="-3" r="7"/><circle cx="43" cy="4" r="7"/><circle cx="40" cy="14" r="7"/><circle cx="28" cy="14" r="7"/><circle cx="25" cy="4" r="7"/></g><circle cx="34" cy="7" r="6" fill="#fff3a8"/>',
+'<path d="M15 17H53V11H45V-10H23V11H15Z" fill="#12343f"/><path d="M23 3H45V10H23Z" fill="#ff5d4d"/>',
+'<path d="M33 9 14-4V22ZM35 9 54-4V22Z" fill="#8d5bd6"/><circle cx="34" cy="9" r="6" fill="#6b3db3"/>',
+'<path d="M16 17Q16-7 34-7T52 17Z" fill="#2f7de0"/><path d="M14 13H54V21H14Z" fill="#fff"/><circle cx="34" cy="-9" r="6" fill="#fff"/>'];
+const duck=(c,d,hat='')=>`<path d="M20 60Q24 50 42 52 62 54 74 48 86 42 92 34 98 62 82 78 66 90 42 86 20 82 20 60Z" fill="${c}"/><path d="M22 70Q50 84 92 58 88 90 48 87 24 85 22 70Z" fill="${d}"/><circle cx="34" cy="35" r="20" fill="${c}"/><path d="M18 34Q4 34 4 41 10 48 21 44Z" fill="#ff7a1a"/><circle cx="28" cy="30" r="4" fill="#12343f"/><circle cx="26.700" cy="28.600" r="1.300" fill="#fff"/><path d="M48 62Q66 62 76 56 74 76 58 76 48 74 48 62Z" fill="${d}"/>${hat}`;
+let S={op:'add',max:10,help:true,snd:true,done:0,rounds:0,p:null},busy=false,count=0,timers=[],last='';
+const later=(f,t)=>timers.push(setTimeout(f,t)),clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const save=()=>{try{localStorage.setItem('math-ducks',JSON.stringify(S))}catch{}};
+
+function make(op,max){
+  if(op==='mix')op=R(2)?'add':'sub';
+  const zero=R(10)===0;
+  let a,b;
+  if(op==='add'){const s=2+R(max-1);a=zero?s:1+R(s-1);b=s-a}
+  else{a=2+R(max-1);b=zero?0:1+R(a)}
+  const r=op==='add'?a+b:a-b,near=[];
+  for(let i=0;i<=max;i++)if(i!==r)near.push([Math.abs(i-r)+Math.random()*2,i]);
+  near.sort((x,y)=>x[0]-y[0]);
+  return{op,a,b,r,c:[r,...near.slice(0,3).map(x=>x[1])].sort((x,y)=>x-y)};
+}
+
+let ac;
+function tone(notes){
+  if(!S.snd)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}
+}
+
+function controls(){
+  document.querySelectorAll('#ops button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.op));
+  document.querySelectorAll('#maxs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.max));
+  $('help').setAttribute('aria-pressed',S.help);$('snd').setAttribute('aria-pressed',S.snd);
+  $('prog').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<S.done?'on':''}"></i>`).join('');
+  $('mama').innerHTML=duck('#fff','#d5ecf0',HATS[S.rounds?(S.rounds-1)%6+1:0]);
+}
+
+function ducks(show){
+  const {op,a,b}=S.p,n=op==='add'?a+b:a;count=0;
+  $('pond').innerHTML=Array.from({length:10},(_,i)=>{
+    const second=op==='add'&&i>=a;
+    return`<div class="cell">${show&&i<n?`<button class="duck ${second?'out':''}" aria-label="ברווז"><svg viewBox="0 0 100 95">${second?duck('#ff9a8f','#f0685b'):duck('#ffd23c','#f5ae14')}</svg><b></b></button>`:''}</div>`}).join('');
+  if(!show)return;
+  const d=[...document.querySelectorAll('.duck')];
+  later(()=>d.forEach((e,i)=>{if(i<a)return;later(()=>e.classList.remove('out'),(i-a)*180)}),500);
+  if(op==='sub')later(()=>d.slice(a-b).forEach((e,i)=>later(()=>{e.classList.add('flip','out');e.tabIndex=-1},i*180)),900);
+}
+const left=()=>[...document.querySelectorAll('.duck')].slice(0,S.p.r);
+function number(){left().forEach((e,i)=>later(()=>{e.lastChild.textContent=i+1},i*160))}
+
+function draw(){
+  clear();busy=false;$('win').hidden=true;controls();
+  const {op,a,b,c}=S.p;
+  $('eq').innerHTML=`<span>${a}</span><span class="op">${op==='add'?'+':'−'}</span><span>${b}</span><span>=</span><span class="q">?</span>`;
+  $('say').textContent=op==='add'?'כמה ברווזים ביחד?':'כמה ברווזים נשארו?';
+  $('ans').innerHTML=c.map(n=>`<button data-n="${n}">${n}</button>`).join('');
+  ducks(S.help);
+}
+function fresh(){
+  let k,i=0;
+  do{S.p=make(S.op,S.max);k=S.p.op+S.p.a+'_'+S.p.b}while(k===last&&i++<20);
+  last=k;save();draw();
+}
+
+$('ans').onclick=e=>{
+  const b=e.target.closest('button');if(!b||busy||b.disabled)return;
+  if(+b.dataset.n===S.p.r){
+    busy=true;b.classList.add('yes');document.querySelector('#eq .q').textContent=S.p.r;
+    $('say').textContent=['יופי!','נכון מאוד!','מעולה!','איזה יופי!'][R(4)];
+    tone([523,659,784]);S.done++;controls();
+    clear();
+    if(!document.querySelector('.duck'))ducks(true);
+    document.querySelectorAll('.duck').forEach((d,i)=>d.classList.toggle('out',i>=S.p.r));
+    document.querySelectorAll('.duck b').forEach(x=>x.textContent='');
+    number();
+    const wait=1500+S.p.r*160;
+    if(S.done>=10){S.rounds++;S.done=0;S.p=make(S.op,S.max);save();later(win,wait)}
+    else{save();later(fresh,wait)}
+  }else{
+    b.disabled=true;b.classList.add('no');tone([260,220]);
+    $('say').textContent='כמעט! ספרי את הברווזים ונסי שוב';
+    if(!document.querySelector('.duck'))ducks(true);
+  }
+};
+function win(){controls();$('big').innerHTML=duck('#fff','#d5ecf0',HATS[(S.rounds-1)%6+1]);$('win').hidden=false;tone([523,659,784,1047,784,1047])}
+$('next').onclick=fresh;
+// Tapping a duck counts it
+$('pond').onclick=e=>{
+  const d=e.target.closest('.duck');if(!d||busy||d.classList.contains('out'))return;
+  const t=d.lastChild;if(t.textContent)return;
+  t.textContent=++count;tone([380+count*40]);
+};
+$('ops').onclick=e=>{const v=e.target.dataset.v;if(v){S.op=v;fresh()}};
+$('maxs').onclick=e=>{const v=e.target.dataset.v;if(v){S.max=+v;fresh()}};
+$('help').onclick=()=>{S.help=!S.help;save();if(busy)controls();else draw()};
+$('snd').onclick=()=>{S.snd=!S.snd;save();controls()};
+
+function start(d){
+  let o=d&&d.S;
+  if(!o)try{o=JSON.parse(localStorage.getItem('math-ducks'))}catch{}
+  if(o)S={...S,...o};
+  fresh();
+}
+window.claude?.hot?.snapshot(()=>({S}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
