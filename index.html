@@ -21,16 +21,16 @@ h1{font-size:24px;font-weight:900;margin:0}
 .tog{background:#fff}
 [aria-pressed=true]{background:var(--ink)!important;color:#fff}
 #scene{position:relative;overflow:hidden;background:linear-gradient(#bdeef5 0 0) top/100% 30% no-repeat,linear-gradient(var(--water),var(--deep)) bottom/100% 70% no-repeat}
-#back{position:absolute;inset:0 0 auto;width:100%;height:31%}
-#mama{position:absolute;left:4%;top:8%;height:26%;aspect-ratio:1;overflow:visible}
-#pond{position:absolute;inset:36% 4% 5%;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:2%}
+#back{position:absolute;top:0;right:0;bottom:auto;left:0;width:100%;height:31%}
+#mama{position:absolute;left:4%;top:8%;width:40%;height:26%;overflow:visible}
+#pond{position:absolute;top:36%;right:4%;bottom:5%;left:4%;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:2%}
 .cell{position:relative;display:grid;place-items:center}
 .cell::before{content:"";position:absolute;bottom:10%;width:70%;height:20%;border-radius:50%;border:3px solid #ffffff70}
 .duck{position:relative;width:100%;height:100%;padding:0;background:none;transition:transform 1.1s cubic-bezier(.3,.7,.4,1)}
 .duck svg{width:100%;height:100%;display:block;overflow:visible}
 .duck.out{transform:translateX(110vw)}
 .duck.flip svg{transform:scaleX(-1)}
-.duck b{position:absolute;left:50%;bottom:8%;translate:-20% 0;min-width:1.6em;border-radius:1em;background:#fff;font-size:clamp(18px,3vmin,30px);line-height:1.6;font-weight:900}
+.duck b{position:absolute;left:50%;bottom:8%;transform:translateX(-20%);min-width:1.6em;border-radius:1em;background:#fff;font-size:clamp(18px,3vmin,30px);line-height:1.6;font-weight:900}
 .duck b:empty{display:none}
 #work{padding:12px 16px 4px;text-align:center}
 #eq{direction:ltr;font-weight:900;font-size:clamp(52px,11vmin,104px);line-height:1.05;display:flex;justify-content:center;gap:.28em}
@@ -47,9 +47,9 @@ h1{font-size:24px;font-weight:900;margin:0}
 #prog{display:flex;justify-content:center;gap:7px;margin-top:16px}
 #prog i{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #e2bd6c}
 #prog i.on{background:var(--coral);border-color:var(--coral)}
-#win{position:fixed;inset:0;background:var(--water);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+#win{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--water);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
 #win[hidden]{display:none}
-#win svg{height:min(46vh,70vw);aspect-ratio:1;overflow:visible;margin-top:30px}
+#win svg{width:min(46vh,70vw);height:min(46vh,70vw);overflow:visible;margin-top:30px}
 #win h2{font-size:clamp(40px,9vmin,72px);font-weight:900;line-height:1.05;margin:0}
 #win p{font-size:22px;font-weight:700;margin:0}
 #next{min-height:72px;padding:0 40px;border-radius:24px;background:var(--sun);box-shadow:0 7px 0 #d99a00;font-size:28px;font-weight:900}
@@ -67,12 +67,12 @@ header{grid-column:1/-1}
 .pl button{display:flex;align-items:center;gap:6px;min-height:52px;padding:2px 12px 2px 6px;border-radius:16px;background:#fff;font-weight:700}
 .pl svg{width:44px;height:44px}
 .pl button[aria-pressed=true]{background:var(--p)!important;color:#fff}
-#girl{position:absolute;right:4%;top:2%;height:36%;aspect-ratio:1;overflow:visible}
+#girl{position:absolute;right:4%;top:2%;width:40%;height:36%;overflow:visible}
 #pond.off,#board[hidden]{display:none}
-#board{position:absolute;inset:36% 0 3%;margin:auto;height:61%;aspect-ratio:100/140;max-width:92%;background:#fff;border-radius:24px;touch-action:none}
+#board{position:absolute;left:4%;top:36%;width:92%;height:61%;touch-action:none}
 #say{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;margin:8px 0}
-.num{position:relative;display:grid;place-items:center;height:min(100%,13vmin);aspect-ratio:1;border-radius:50%;background:#fff;font-size:clamp(28px,7vmin,64px);font-weight:900}
-.num:has(svg){background:none}.num svg{width:100%;height:100%}
+.num{position:relative;display:grid;place-items:center;width:13vmin;height:13vmin;border-radius:50%;background:#fff;font-size:clamp(28px,7vmin,64px);font-weight:900}
+.num.pic{background:none}.num svg{width:100%;height:100%}
 .num.q{background:var(--sun)}
 #again{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;padding:12px}
 #again svg{display:block;width:100%}
@@ -80,12 +80,13 @@ header{grid-column:1/-1}
 #ans.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #ans.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #ans.one{grid-template-columns:minmax(0,1fr)}
-#ans svg{height:88%;display:block;margin:auto}
+#ans button{position:relative}
+#ans svg{position:absolute;left:6%;top:6%;width:88%;height:88%}
 #ans.one button{font-size:30px}
-.full{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px;overflow:auto}
+.full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px;overflow:auto}
 .full[hidden]{display:none}
 #card{color:#fff}
-#card svg{height:min(46vh,72vw);aspect-ratio:1;animation:pop .5s}
+#card svg{width:min(46vh,72vw);height:min(46vh,72vw);animation:pop .5s}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.06)}}
 .full h2{font-size:clamp(44px,10vmin,84px);font-weight:900;line-height:1.05;margin:0}
 .go{min-height:76px;padding:0 44px;border-radius:24px;background:var(--sun);color:var(--ink);box-shadow:0 7px 0 #d99a00;font-size:30px;font-weight:900}
@@ -104,8 +105,8 @@ header{grid-column:1/-1}
 </header>
 <div id="scene">
 <svg id="back" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120Q180 40 380 110T760 90T1000 120V200H0Z" fill="#9bdc8a"/><path d="M0 160Q250 100 520 150T1000 140V200H0Z" fill="#5fbf63"/></svg>
-<svg id="mama" viewBox="0 0 100 100" aria-hidden="true"></svg>
-<svg id="girl" viewBox="0 0 100 100" aria-hidden="true"></svg>
+<svg id="mama" viewBox="0 0 100 100" preserveAspectRatio="xMinYMid" aria-hidden="true"></svg>
+<svg id="girl" viewBox="0 0 100 100" preserveAspectRatio="xMaxYMid" aria-hidden="true"></svg>
 <div id="pond" dir="ltr"></div>
 <svg id="board" viewBox="0 0 100 140" hidden></svg>
 </div>
@@ -117,7 +118,7 @@ header{grid-column:1/-1}
 <script>
 {
 // Raise V on every release: open tablets see the new number and refresh between turns.
-const V='6';
+const V='7';
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
 const HATS=['',
 '<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
@@ -170,6 +171,11 @@ function sum(op,min,max){
   if(op==='+'){const v=min+R(max-min+1),a=1+R(v-1);return{op,a,b:v-a,v}}
   const a=min+R(max-min+1),b=1+R(a-1);return{op,a,b,v:a-b};
 }
+// Rows of dots as on dice, every row centred
+const dotPic=n=>{
+  const rows=[[],[1],[2],[3],[2,2],[2,1,2],[3,3],[2,3,2]][n];
+  return`<svg viewBox="0 0 100 100">${rows.map((m,y)=>Array.from({length:m},(_,x)=>`<circle cx="${50+(x-(m-1)/2)*30}" cy="${50+(y-(rows.length-1)/2)*30}" r="12" fill="#12343f"/>`).join('')).join('')}</svg>`;
+};
 const anyOp=()=>R(2)?'+':'−';
 /* An exercise: q question, r right answer, c choices, eq the line of numbers ('?' is filled in when solved),
    d what the ducks show (sum, miss, sign, count, more), cells pictures in the pond, btn how a choice looks. */
@@ -212,7 +218,7 @@ const EX={
   next(){const a=1+R(7),r=a+3;return{a,r,c:choices(r,1,10,3),cells:[a,a+1,a+2,'?'],q:`איזה מספר בא אחרי ${NUM[a+2]}?`}},
   dots(){
     const a=3+R(4);
-    return{a,r:a,c:choices(a,2,7,3),eq:[a],aria:n=>n+' נקודות',btn:n=>`<svg viewBox="0 0 100 95">${Array.from({length:n},(_,i)=>`<circle cx="${20+i%3*30}" cy="${48+(Math.floor(i/3)-(Math.ceil(n/3)-1)/2)*30}" r="11" fill="#12343f"/>`).join('')}</svg>`,q:`איפה יש ${NUM[a]} נקודות?`};
+    return{a,r:a,c:choices(a,2,7,3),eq:[a],aria:n=>n+' נקודות',btn:dotPic,q:`איפה יש ${NUM[a]} נקודות?`};
   },
   pat(){
     const x=R(3),y=(x+1+R(2))%3,l=[x,y,x,y,x,y],n=4+R(2);
@@ -220,7 +226,7 @@ const EX={
   },
   size(){
     const big=R(2),c=[0,1,2].sort(()=>Math.random()-.5);
-    return{a:big,b:c.indexOf(big?2:0),r:big?2:0,c,aria:i=>['קטן','בינוני','גדול'][i],btn:i=>`<svg viewBox="0 0 100 95" style="height:${[34,58,90][i]}%">${duck(...Y)}</svg>`,q:`מי הברווז הכי ${big?'גדול':'קטן'}?`};
+    return{a:big,b:c.indexOf(big?2:0),r:big?2:0,c,aria:i=>['קטן','בינוני','גדול'][i],btn:i=>{const w=[260,160,100][i];return`<svg viewBox="${50-w/2} ${48-w/2} ${w} ${w}">${duck(...Y)}</svg>`},q:`מי הברווז הכי ${big?'גדול':'קטן'}?`};
   },
   shape(){
     const all=[['עיגול','<circle cx="50" cy="48" r="38"/>'],['משולש','<path d="M50 8L92 84H8Z"/>'],['ריבוע','<path d="M14 12H86V84H14Z"/>'],['כוכב','<path d="M50 5L62 35 95 38 70 59 78 91 50 74 22 91 30 59 5 38 38 35Z"/>'],['לב','<path d="M50 88C-10 48 12 6 34 10 46 12 50 24 50 24S54 12 66 10C88 6 110 48 50 88Z"/>']];
@@ -250,7 +256,7 @@ const B=['#7db8ff','#4a8fe6'];
 const pic=i=>`<svg viewBox="0 0 100 95">${duck(...[Y,K,B][i])}</svg>`;
 function pond(){
   const l=P.cells||[];
-  $('pond').innerHTML=Array.from({length:10},(_,i)=>`<div class="cell">${i<l.length?`<span class="num ${l[i]==='?'?'q':''}">${l[i]}</span>`:''}</div>`).join('');
+  $('pond').innerHTML=Array.from({length:10},(_,i)=>`<div class="cell">${i<l.length?`<span class="num ${l[i]==='?'?'q':/svg/.test(l[i])?'pic':''}">${l[i]}</span>`:''}</div>`).join('');
 }
 function ducks(){
   const{d,op,a,b}=P,at={};count=0;
@@ -290,7 +296,7 @@ function draw(){
 let dots=[],line=null;
 function board(){
   const p=PATH[P.a],B=$('board');
-  B.innerHTML=p.map(d=>`<path class="g" d="${d}" fill="none" stroke="#dcebee" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+  B.innerHTML='<rect width="100" height="140" rx="9" fill="#fff"/>'+p.map(d=>`<path class="g" d="${d}" fill="none" stroke="#dcebee" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
     +p.map(d=>`<path d="${d}" fill="none" stroke="#8fb3bb" stroke-width="1.500" stroke-dasharray="4 5"/>`).join('')+'<g></g>'
     +p.map((d,i)=>{const[,x,y]=d.match(/M([\d.]+) ([\d.]+)/);return`<circle cx="${x}" cy="${y}" r="6.500" fill="#1f9d57"/><text x="${x}" y="${+y+3.2}" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">${i+1}</text>`}).join('');
   dots=[];
