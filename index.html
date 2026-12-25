@@ -71,6 +71,9 @@ header{grid-column:1/-1}
 #pond.off,#board[hidden]{display:none}
 #board{position:absolute;inset:36% 0 3%;margin:auto;height:61%;aspect-ratio:100/140;max-width:92%;background:#fff;border-radius:24px;touch-action:none}
 #say{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;margin:8px 0}
+.num{position:relative;display:grid;place-items:center;height:min(100%,13vmin);aspect-ratio:1;border-radius:50%;background:#fff;font-size:clamp(28px,7vmin,64px);font-weight:900}
+.num:has(svg){background:none}.num svg{width:100%;height:100%}
+.num.q{background:var(--sun)}
 #again{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;padding:12px}
 #again svg{display:block;width:100%}
 #eq{min-height:1.05em}
@@ -114,7 +117,7 @@ header{grid-column:1/-1}
 <script>
 {
 // Raise V on every release: open tablets see the new number and refresh between turns.
-const V='5';
+const V='6';
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
 const HATS=['',
 '<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
@@ -160,24 +163,79 @@ function choices(r,lo,hi,n){
   near.sort((x,y)=>x[0]-y[0]);
   return[r,...near.slice(0,n-1).map(x=>x[1])].sort((x,y)=>x-y);
 }
-// Player 0: sums and differences up to 10, and missing numbers. Player 1: preschool tasks.
-function make(who){
-  const x=Math.random();let k,a,b=0,r;
-  if(who===0){
-    if(x<.35){k='add';const s=5+R(6);a=1+R(s-1);b=s-a;r=s}
-    else if(x<.75){k='sub';a=5+R(6);b=1+R(a-1);r=a-b}
-    else{k='miss';const s=4+R(7);a=1+R(s-1);b=s-a;r=b}
-    return{k,a,b,r,c:choices(r,0,10,4)};
+const DK=n=>n===1?'ברווז אחד':['','','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה'][n]+' ברווזים';
+const SAY={'+':'ועוד','−':'פחות'};
+// A sum or difference with every number between 0 and max
+function sum(op,min,max){
+  if(op==='+'){const v=min+R(max-min+1),a=1+R(v-1);return{op,a,b:v-a,v}}
+  const a=min+R(max-min+1),b=1+R(a-1);return{op,a,b,v:a-b};
+}
+const anyOp=()=>R(2)?'+':'−';
+/* An exercise: q question, r right answer, c choices, eq the line of numbers ('?' is filled in when solved),
+   d what the ducks show (sum, miss, sign, count, more), cells pictures in the pond, btn how a choice looks. */
+const EX={
+  // Older player
+  add(){const p=sum('+',5,10);return{...p,d:'sum',r:p.v,c:choices(p.v,0,10,4),eq:[p.a,'+',p.b,'=','?'],q:`כמה זה ${NUM[p.a]} ועוד ${NUM[p.b]}?`}},
+  sub(){const p=sum('−',5,10);return{...p,d:'sum',r:p.v,c:choices(p.v,0,10,4),eq:[p.a,'−',p.b,'=','?'],q:`כמה זה ${NUM[p.a]} פחות ${NUM[p.b]}?`}},
+  miss(){const p=sum('+',4,10);return{...p,d:'miss',r:p.b,c:choices(p.b,0,10,4),eq:[p.a,'+','?','=',p.v],q:`${NUM[p.a]} ועוד כמה זה ${NUM[p.v]}?`,hint:'כמעט! ספרי את הברווזים הורודים'}},
+  story(){
+    const op=anyOp();let p;do p=sum(op,5,10);while(p.a<2||p.b<2);
+    const{a,b,v}=p,q=op==='+'?[`${DK(a)} שוחים באגם. באו עוד ${DK(b)}. כמה ברווזים יש עכשיו?`,`אמא ברווזה ראתה ${DK(a)}, ואחר כך עוד ${DK(b)}. כמה היא ראתה ביחד?`][R(2)]
+      :[`באגם היו ${DK(a)}. ${DK(b)} הלכו לישון. כמה נשארו?`,`${DK(a)} שיחקו באגם. ${DK(b)} הלכו לאכול. כמה נשארו?`][R(2)];
+    return{...p,d:'sum',r:v,c:choices(v,0,10,4),eq:['?'],q};
+  },
+  sign(){const p=sum(anyOp(),4,10);return{...p,d:'sign',r:p.op==='+'?1:0,c:[1,0],btn:n=>n?'+':'−',eq:[p.a,'?',p.b,'=',p.v],q:`מה חסר, פלוס או מינוס? ${NUM[p.a]}, ${NUM[p.b]}, יוצא ${NUM[p.v]}`}},
+  cmp(){
+    const p=sum(anyOp(),4,9),n=R(3)?Math.max(0,Math.min(10,p.v+[-2,-1,1,2][R(4)])):p.v;
+    return{...p,d:'sum',r:Math.sign(p.v-n),c:[-1,0,1],btn:x=>['&lt;','=','&gt;'][x+1],eq:[p.a,p.op,p.b,'?',n],q:'איזה סימן מתאים? קטן, שווה או גדול?'};
+  },
+  truth(){
+    const p=sum(anyOp(),4,10),ok=R(2);let n=p.v;while(!ok&&(n===p.v||n<0||n>10))n=p.v+[-2,-1,1,2][R(4)];
+    return{...p,d:'sum',r:ok,c:[1,0],btn:x=>`<svg viewBox="0 0 100 95"><path d="${x?'M18 50L42 74 84 22':'M24 22L76 74M76 22L24 74'}" fill="none" stroke="${x?'#1f9d57':'#e8483a'}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`,aria:x=>x?'נכון':'לא נכון',eq:[p.a,p.op,p.b,'=',n],q:`${NUM[p.a]} ${SAY[p.op]} ${NUM[p.b]} זה ${NUM[n]}. נכון או לא נכון?`};
+  },
+  seq(){
+    const t=[1,2,-1,-2][R(4)],span=Math.abs(t)*3,lo=R(11-span),a=t>0?lo:lo+span,l=[0,1,2,3].map(i=>a+i*t),h=1+R(3),r=l[h];
+    return{a,b:h,r,c:choices(r,0,10,4),cells:l.map((n,i)=>i===h?'?':n),q:'איזה מספר חסר בשורה?'};
+  },
+  // Younger player
+  trace(){const a=1+R(9);return{a,r:a,c:[],eq:[a],q:`ציירי את המספר ${NUM[a]}`}},
+  count(){const a=1+R(6);return{a,d:'count',r:a,c:choices(a,1,7,3),eq:['?'],q:'כמה ברווזים יש פה?'}},
+  more(){
+    const a=1+R(4),less=R(2);let b;do b=1+R(4);while(b===a);
+    return{a,b,d:'more',r:(a>b)!==!!less?0:1,c:[0,1],btn:n=>pic(n),aria:n=>['צהובים','ורודים'][n],q:`ממי יש ${less?'פחות':'יותר'}? צהובים או ורודים?`};
+  },
+  one(){
+    const op=anyOp(),a=op==='+'?1+R(5):2+R(4),r=op==='+'?a+1:a-1;
+    return{op,a,b:1,d:'sum',r,c:choices(r,1,6,3),eq:[a,op,1,'=','?'],q:op==='+'?`יש ${DK(a)}, ובא עוד אחד. כמה יש עכשיו?`:`יש ${DK(a)}, ואחד הלך. כמה נשארו?`};
+  },
+  find(){const a=1+R(9);return{a,d:'count',r:a,c:choices(a,1,9,3),q:`איפה המספר ${NUM[a]}?`}},
+  next(){const a=1+R(7),r=a+3;return{a,r,c:choices(r,1,10,3),cells:[a,a+1,a+2,'?'],q:`איזה מספר בא אחרי ${NUM[a+2]}?`}},
+  dots(){
+    const a=3+R(4);
+    return{a,r:a,c:choices(a,2,7,3),eq:[a],aria:n=>n+' נקודות',btn:n=>`<svg viewBox="0 0 100 95">${Array.from({length:n},(_,i)=>`<circle cx="${20+i%3*30}" cy="${48+(Math.floor(i/3)-(Math.ceil(n/3)-1)/2)*30}" r="11" fill="#12343f"/>`).join('')}</svg>`,q:`איפה יש ${NUM[a]} נקודות?`};
+  },
+  pat(){
+    const x=R(3),y=(x+1+R(2))%3,l=[x,y,x,y,x,y],n=4+R(2);
+    return{a:x,b:y,r:l[n-1],c:[0,1,2],btn:pic,aria:i=>['צהוב','ורוד','כחול'][i],cells:l.slice(0,n).map((i,j)=>j===n-1?'?':pic(i)),q:'איזה ברווז בא עכשיו?'};
+  },
+  size(){
+    const big=R(2),c=[0,1,2].sort(()=>Math.random()-.5);
+    return{a:big,b:c.indexOf(big?2:0),r:big?2:0,c,aria:i=>['קטן','בינוני','גדול'][i],btn:i=>`<svg viewBox="0 0 100 95" style="height:${[34,58,90][i]}%">${duck(...Y)}</svg>`,q:`מי הברווז הכי ${big?'גדול':'קטן'}?`};
+  },
+  shape(){
+    const all=[['עיגול','<circle cx="50" cy="48" r="38"/>'],['משולש','<path d="M50 8L92 84H8Z"/>'],['ריבוע','<path d="M14 12H86V84H14Z"/>'],['כוכב','<path d="M50 5L62 35 95 38 70 59 78 91 50 74 22 91 30 59 5 38 38 35Z"/>'],['לב','<path d="M50 88C-10 48 12 6 34 10 46 12 50 24 50 24S54 12 66 10C88 6 110 48 50 88Z"/>']];
+    const c=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,3),r=c[R(3)],fill=['#e8483a','#2f7de0','#7a4fc9'].sort(()=>Math.random()-.5);
+    return{a:r,r,c,aria:i=>all[i][0],btn:i=>`<svg viewBox="0 0 100 95" fill="${fill[c.indexOf(i)]}">${all[i][1]}</svg>`,q:`איפה ה${all[r][0]}?`};
   }
-  if(x<.4){k='trace';a=r=1+R(9);return{k,a,b,r,c:[]}}
-  if(x<.65){k='count';a=r=1+R(6);return{k,a,b,r,c:choices(r,1,6,3)}}
-  if(x<.85){k='more';a=1+R(4);do b=1+R(4);while(b===a);r=a>b?0:1;return{k,a,b,r,c:[0,1]}}
-  k='add';a=1+R(4);b=1;r=a+b;return{k,a,b,r,c:choices(r,1,6,3)};
+};
+const KINDS=[['add','sub','miss','story','sign','cmp','truth','seq'],['trace','trace','count','more','one','find','next','dots','pat','size','shape']];
+let recent=[[],[]];
+function make(who,kind){
+  // No kind comes back until three others were played
+  const l=KINDS[who].filter(k=>!recent[who].includes(k)),k=kind||l[R(l.length)];
+  return{k,b:0,...EX[k]()};
 }
-function words(){
-  const{k,a,b}=P;
-  return{add:`כמה זה ${NUM[a]} ועוד ${NUM[b]}?`,sub:`כמה זה ${NUM[a]} פחות ${NUM[b]}?`,miss:`${NUM[a]} ועוד כמה זה ${NUM[a+b]}?`,trace:`ציירי את המספר ${NUM[a]}`,count:'כמה ברווזים יש פה?',more:'ממי יש יותר? צהובים או ורודים?'}[k];
-}
+const words=()=>P.q;
 
 const Y=['#ffd23c','#f5ae14'],K=['#ff9a8f','#f0685b'];
 function controls(){
@@ -188,37 +246,45 @@ function controls(){
   $('mama').innerHTML=duck('#fff','#d5ecf0',HATS[S.rounds?(S.rounds-1)%6+1:0]);
   $('girl').innerHTML=girl(S.turn);
 }
-function ducks(){
-  const{k,a,b}=P,at={};count=0;
-  for(let i=0;i<a;i++)at[k==='more'?[0,1,5,6][i]:i]='y';
-  if(k!=='sub')for(let i=0;i<b;i++)at[k==='more'?[3,4,8,9][i]:a+i]='p';
-  $('pond').innerHTML=Array.from({length:10},(_,i)=>{const t=at[i];
-    return`<div class="cell">${t?`<button class="duck ${t} ${t==='p'&&k!=='more'?'out':''}" aria-label="ברווז"><svg viewBox="0 0 100 95">${duck(...(t==='p'?K:Y))}</svg><b></b></button>`:''}</div>`}).join('');
-  if(k==='add')later(come,500);
-  if(k==='sub')later(()=>all('.duck').slice(a-b).forEach((e,i)=>later(()=>e.classList.add('flip','out'),i*180)),900);
+const B=['#7db8ff','#4a8fe6'];
+const pic=i=>`<svg viewBox="0 0 100 95">${duck(...[Y,K,B][i])}</svg>`;
+function pond(){
+  const l=P.cells||[];
+  $('pond').innerHTML=Array.from({length:10},(_,i)=>`<div class="cell">${i<l.length?`<span class="num ${l[i]==='?'?'q':''}">${l[i]}</span>`:''}</div>`).join('');
 }
+function ducks(){
+  const{d,op,a,b}=P,at={};count=0;
+  for(let i=0;i<a;i++)at[d==='more'?[0,1,5,6][i]:i]='y';
+  if(op!=='−')for(let i=0;i<b;i++)at[d==='more'?[3,4,8,9][i]:a+i]='p';
+  $('pond').innerHTML=Array.from({length:10},(_,i)=>{const t=at[i];
+    return`<div class="cell">${t?`<button class="duck ${t} ${t==='p'&&d!=='more'?'out':''}" aria-label="ברווז"><svg viewBox="0 0 100 95">${duck(...(t==='p'?K:Y))}</svg><b></b></button>`:''}</div>`}).join('');
+  if(d==='sum')later(show,op==='−'?900:500);
+}
+// The second group swims in, or swims away
+function show(){if(P.op==='−')all('.duck').slice(P.a-P.b).forEach((e,i)=>later(()=>e.classList.add('flip','out'),i*180));else come()}
 const all=q=>[...document.querySelectorAll(q)];
 function come(){all('.duck.p').forEach((e,i)=>later(()=>e.classList.remove('out'),i*180))}
 function number(){
   all('.duck b').forEach(e=>e.textContent='');
   const put=l=>l.forEach((e,i)=>later(()=>{e.lastChild.textContent=i+1},i*160));
-  if(P.k==='more'){put(all('.duck.y'));put(all('.duck.p'))}
-  else if(P.k==='miss')put(all('.duck.p'));
-  else put(all('.duck').slice(0,P.r));
+  if(P.d==='more'){put(all('.duck.y'));put(all('.duck.p'))}
+  else if(P.d==='miss')put(all('.duck.p'));
+  else put(all('.duck').slice(0,P.op==='−'?P.a-P.b:P.a+P.b));
 }
 
 function draw(){
   clear();busy=false;idle=Date.now();
   for(const i of['card','win'])$(i).hidden=true;
   controls();
-  const{k,a,b,c}=P,sp=(...l)=>l.map(x=>`<span class="${x==='?'?'q':/[+−]/.test(x)?'op':''}">${x}</span>`).join('');
-  $('eq').innerHTML={add:()=>sp(a,'+',b,'=','?'),sub:()=>sp(a,'−',b,'=','?'),miss:()=>sp(a,'+','?','=',a+b),trace:()=>sp(a),count:()=>sp('?'),more:()=>''}[k]();
+  const{k,c,btn,aria,eq=[]}=P;
+  $('eq').innerHTML=eq.map(x=>`<span class="${x==='?'?'q':/[+−]/.test(x)?'op':''}">${x}</span>`).join('');
   $('txt').textContent=words();
   const A=$('ans');A.className={1:'one',2:'two',3:'three'}[c.length||1]||'';
-  A.innerHTML=k==='trace'?'<button data-n="clear">למחוק</button>':c.map(n=>k==='more'?`<button data-n="${n}" aria-label="${n?'ורודים':'צהובים'}" style="background:#fff"><svg viewBox="0 0 100 95">${duck(...(n?K:Y))}</svg></button>`:`<button data-n="${n}">${n}</button>`).join('');
+  A.innerHTML=k==='trace'?'<button data-n="clear">למחוק</button>':c.map(n=>`<button data-n="${n}" ${aria?`aria-label="${aria(n)}"`:''}>${btn?btn(n):n}</button>`).join('');
+  A.querySelectorAll('svg').forEach(e=>e.parentNode.style.background='#fff');
   $('board').toggleAttribute('hidden',k!=='trace');$('pond').className=k==='trace'?'off':'';
-  $('pond').innerHTML='';
-  if(k==='trace')board();else if(S.help||S.turn===1)ducks();
+  pond();
+  if(k==='trace')board();else if(P.d&&(S.help||S.turn===1))ducks();
 }
 
 let dots=[],line=null;
@@ -254,14 +320,13 @@ function right(){
   busy=true;clear();
   const who=S.turn,cheer=['יופי','נכון מאוד','מעולה','כל הכבוד'][R(4)]+', '+NAMES[who]+'!';
   $('txt').textContent=cheer;tone([523,659,784]);later(()=>speak(cheer),350);
-  const q=document.querySelector('#eq .q');if(q&&P.k!=='more')q.textContent=P.r;
+  if(P.k!=='trace')all('#eq .q,#pond .q').forEach(q=>q.innerHTML=P.btn?P.btn(P.r):P.r);
   S.stars[who]++;S.done++;controls();
-  if(P.k!=='trace'){
+  if(P.d){
     if(!all('.duck').length){ducks();clear();later(()=>speak(cheer),350)}
-    if(P.k==='sub')all('.duck').forEach((d,i)=>d.classList.toggle('out',i>=P.r));else come();
-    number();
+    show();number();
   }
-  const full=S.done>=10,wait=2300+(P.k==='trace'?0:Math.max(P.a,P.b)*160);
+  const full=S.done>=10,wait=2300+(P.d?Math.max(P.a,P.b)*160:0);
   S.turn=1-who;if(full){S.rounds++;S.done=0}
   save();later(full?win:turn,wait);
 }
@@ -270,16 +335,16 @@ $('ans').onclick=e=>{
   if(b.dataset.n==='clear'){board();return}
   if(+b.dataset.n===P.r){b.classList.add('yes');right();return}
   b.disabled=true;b.classList.add('no');tone([260,220]);
-  const t=P.k==='miss'?'כמעט! ספרי את הברווזים הורודים':'כמעט! ספרי את הברווזים ונסי שוב';
-  $('txt').textContent=t;later(()=>speak(t),300);
-  if(!all('.duck').length)ducks();
-  if(P.k==='miss')come();
+  const t=P.hint||(P.d?'כמעט! ספרי את הברווזים ונסי שוב':'כמעט! נסי שוב');
+  $('txt').textContent=t;later(()=>speak(P.d?t:t+'. '+words()),300);
+  if(P.d&&!all('.duck').length)ducks();
+  if(P.d==='miss'||P.d==='sign')show();
 };
 // Tapping a duck counts it out loud
 $('pond').onclick=e=>{
   const d=e.target.closest('.duck');if(!d||busy||d.classList.contains('out'))return;
   const t=d.lastChild;if(t.textContent)return;
-  const same=P.k==='more'||P.k==='miss'?all(d.classList.contains('p')?'.duck.p':'.duck.y'):all('.duck');
+  const same=P.d==='more'||P.d==='miss'?all(d.classList.contains('p')?'.duck.p':'.duck.y'):all('.duck');
   count=same.filter(x=>x.lastChild.textContent).length+1;
   t.textContent=count;speak(NUM[count]);
 };
@@ -296,8 +361,8 @@ function turn(){
 $('card').onclick=()=>{
   if($('card').hidden)return;
   const i=S.turn;let n=0,key;
-  do{P=make(i);key=P.k+P.a+'_'+P.b}while(key===last[i]&&n++<20);
-  last[i]=key;draw();
+  do{P=make(i);key=P.k+P.a+'_'+P.b+'_'+P.r}while(key===last[i]&&n++<20);
+  last[i]=key;recent[i]=[P.k,...recent[i]].slice(0,3);draw();
   // iPad speaks only after a first tap, so repeat the name then
   speak((spoke?'':'התור של '+name(i)+'. ')+words());spoke=true;
 };
