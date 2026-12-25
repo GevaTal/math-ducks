@@ -136,7 +136,7 @@ header{grid-column:1/-1}
 <script>
 {
 // Raise V on every release: open tablets see the new number and refresh between turns.
-const V='10';
+const V='11';
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
 const HATS=['',
 '<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
@@ -436,13 +436,13 @@ Object.assign(EX,{
   jump(){
     const who=S.turn,back=!who&&R(2),b=who?1+R(3):2+R(4),a=back?b+R(11-b):R(11-b),r=back?a-b:a+b;
     return{a,b,op:back?'−':'+',r,c:[],eq:who?[]:[a,back?'−':'+',b,'=','?'],q:`הברווז על המספר ${NUM[a]}. הוא קופץ ${JMP(b)} ${back?'אחורה':'קדימה'}. לאן הוא יגיע?`,play(){
-      const at=i=>[8+i*8.4,i%2?76:46],to=i=>[at(i)[0],at(i)[1]-12],arcs=put('',0,0,1,'');
-      const pads=Array.from({length:11},(_,i)=>put('<rect x="-8" y="-18" width="16" height="28" fill="transparent"/><ellipse rx="7" ry="6" cy="1" fill="#2c8f4e"/><ellipse rx="7" ry="5.600" fill="#5fc46b"/>'+T(i,7),...at(i),1,'it',i));
-      const me=put(art(hero(who)),...to(a),.15,'');me.style.pointerEvents='none';
+      const at=i=>[4.8+i*9.04,60],to=i=>[at(i)[0],47.5],arcs=put('',0,0,1,'');
+      const pads=Array.from({length:11},(_,i)=>put('<rect x="-4.500" y="-24" width="9" height="44" fill="transparent"/><ellipse rx="4.300" ry="5.600" cy="1" fill="#2c8f4e"/><ellipse rx="4.300" ry="5.200" fill="'+(i===a?'#ffd23c':'#5fc46b')+'"/>'+T(i,i>9?5.4:6.4),...at(i),1,'it',i));
+      const me=put(`<g transform="scale(${back?1:-1} 1)">${art(hero(who))}</g>`,...to(a),.13,'');me.style.pointerEvents='none';
       hands(g=>{
         if(+g.dataset.n!==r){
           shake(g);oops('כמעט! ספרי את הקפיצות');
-          arcs.innerHTML=Array.from({length:b},(_,j)=>{const[x,y]=at(back?a-j:a+j),[u,w]=at(back?a-j-1:a+j+1);return`<path d="M${x} ${y-8}Q${(x+u)/2} 14 ${u} ${w-8}" fill="none" stroke="#fff" stroke-width="1.200" stroke-dasharray="2.500 2"/>`}).join('');return}
+          arcs.innerHTML=Array.from({length:b},(_,j)=>{const[x,y]=at(back?a-j:a+j),[u,w]=at(back?a-j-1:a+j+1);return`<path d="M${x} ${y-8}Q${(x+u)/2} 28 ${u} ${w-8}" fill="none" stroke="#fff" stroke-width="1.200" stroke-dasharray="2.500 2"/>`}).join('');return}
         busy=true;
         for(let j=1;j<=b;j++)later(()=>{glide(me,...to(back?a-j:a+j),380,9);tone([380+j*70]);speak(NUM[j])},(j-1)*650);
         later(right,b*650+100);
