@@ -7,7 +7,7 @@ TEAMS = {
     "ia": """const TEAM={
   key:'duck-game-ia',names:['איתי','עלמה'],pets:[['איתיצ׳וק'],['מוקה']],boy:[true,false],together:'ממשיכים',
   hair:['#1d1b1f','#3d2314'],shade:['#000','#29160b'],cut:['short','wavy'],col:['#2f7de0','#d9641e'],card:['#0f7a5c','#0f8fa3'],shell:['#d8e8ff','#ffe3cf'],skin:['#ffe6d5','#f5cdb2'],
-  five:true,say:'איתי אִיתַי|עלמה אַלְמָא|איתיצ׳וק אִיתַיצ׳וּק|מוקה מוּקָה'
+  five:true,say:'איתי אִיתַי|עלמה Alma|איתיצ׳וק אִיתַיצ׳וּק|מוקה מוּקָה'
 };
 """,
 }
