@@ -146,7 +146,7 @@ header{grid-column:1/-1}
 <script>
 {
 // Raise V on every release: open tablets see the new number and refresh between turns.
-const V='15';
+const V='16';
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
 const HATS=['',
 '<path d="M20 18 34-14 47 16Q34 23 20 18Z" fill="#ff5d4d"/><path d="M26 5l15 4M23 12l21 4" stroke="#fff" stroke-width="3"/><circle cx="34" cy="-14" r="5" fill="#fff"/>',
@@ -161,11 +161,14 @@ const duck=(c,d,hat='')=>`<path d="M20 60Q24 50 42 52 62 54 74 48 86 42 92 34 98
 const TEAM={
   key:'duck-game-2',names:['עפרי','ניר'],pets:[['פיקו','עפריקו'],['נינוש']],boy:[false,false],together:'ממשיכות',
   hair:['#9a6432','#5b3418'],shade:['#7d4e24','#43240f'],cut:['long','bangs'],col:['#7a4fc9','#e8483a'],card:['#0f8fa3','#2f7de0'],shell:['#e4dbff','#ffd9d3'],skin:['#ffd0aa','#f0b890'],
-  five:false,say:'עפרי עוֹפְרִי|ניר נִיר|פיקו פִּיקוּ|עפריקו עוֹפְרִיקוּ|נינוש נִינוּשׁ',
+  level:[0,1],say:'עפרי עוֹפְרִי|ניר נִיר|פיקו פִּיקוּ|עפריקו עוֹפְרִיקוּ|נינוש נִינוּשׁ',
   sleep:'2026-12-26T06:30:00+02:00' // bedtime: the game sleeps until then
 };
 // TEAM-END
-const COL=TEAM.col,NAMES=TEAM.names,PETS=TEAM.pets;
+const COL=TEAM.col,NAMES=TEAM.names,PETS=TEAM.pets,N=NAMES.length;
+const each=f=>Array.from({length:N},f);
+// Level: 0 = first grade, 1 = preschool, 2 = in between
+const level=()=>TEAM.level[S.turn];
 // Hair behind the face, and in front of it
 const HAIRCUT={
   long:['M50 8C22 8 18 32 18 50V96H82V50C82 32 78 8 50 8Z','M25 48Q26 22 50 21T75 48Q66 42 60 31 48 42 25 48Z','M25 50V96M75 50V96'],
@@ -173,10 +176,11 @@ const HAIRCUT={
   wavy:['M50 7C24 7 17 26 18 40 8 48 20 56 13 65 6 74 19 80 14 90 20 100 32 97 38 94H62C68 97 80 100 86 90 81 80 94 74 87 65 80 56 92 48 82 40 83 26 76 7 50 7Z','M25 50Q24 21 50 20T75 50Q72 36 54 27 38 34 25 50Z','M22 46Q14 56 21 66T21 88M78 46Q86 56 79 66T79 88'],
   short:['M50 12C26 12 21 30 23 50L30 56H70L77 50C79 30 74 12 50 12Z','M25 46Q20 16 44 13 74 8 76 32L75 46 70 34Q60 36 54 29 46 37 32 33Z','']
 };
-function girl(i){
-  const h=TEAM.hair[i],[back,front,lines]=HAIRCUT[TEAM.cut[i]];
-  return `<path d="${back}" fill="${h}"/><path d="${lines}" fill="none" stroke="${TEAM.shade[i]}" stroke-width="2"/>`
-  +`<path d="M26 100Q28 80 50 80T74 100Z" fill="${COL[i]}"/><path d="M43 70h14v12q-7 7-14 0Z" fill="${TEAM.skin[1]}"/><ellipse cx="50" cy="50" rx="24" ry="26" fill="${TEAM.skin[0]}"/>`
+const girl=i=>face(TEAM.hair[i],TEAM.shade[i],TEAM.cut[i],COL[i],TEAM.skins?TEAM.skins[i]:TEAM.skin);
+function face(h,shade,cut,shirt,skin){
+  const[back,front,lines]=HAIRCUT[cut];
+  return `<path d="${back}" fill="${h}"/><path d="${lines}" fill="none" stroke="${shade}" stroke-width="2"/>`
+  +`<path d="M26 100Q28 80 50 80T74 100Z" fill="${shirt}"/><path d="M43 70h14v12q-7 7-14 0Z" fill="${skin[1]}"/><ellipse cx="50" cy="50" rx="24" ry="26" fill="${skin[0]}"/>`
   +`<path d="${front}" fill="${h}"/>`
   +`<circle cx="41" cy="51" r="3.500" fill="#12343f"/><circle cx="59" cy="51" r="3.500" fill="#12343f"/><circle cx="34" cy="60" r="4" fill="#ff9a8f"/><circle cx="66" cy="60" r="4" fill="#ff9a8f"/><path d="M42 62Q50 70 58 62" fill="none" stroke="#b5432f" stroke-width="2.500" stroke-linecap="round"/>`;
 }
@@ -222,7 +226,7 @@ function party(n,x=innerWidth/2,y=innerHeight/2){
 }
 const NUM=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'];
 const PATH={1:['M30 42L55 15V125'],2:['M22 45C22 5 80 5 78 45C76 75 40 95 22 125H80'],3:['M25 28C40 5 78 12 74 42C72 62 55 66 45 66C60 66 80 74 78 97C74 130 35 132 22 108'],4:['M55 15L20 85H84','M62 55V125'],5:['M36 17L30 65C45 52 80 58 78 92C76 128 35 132 22 110','M36 17H76'],6:['M68 18C35 30 20 70 22 95C24 132 78 132 78 95C78 62 30 62 23 92'],7:['M22 17H78L42 125'],8:['M50 66C15 55 20 15 50 15C80 15 85 55 50 66C12 78 15 125 50 125C85 125 88 78 50 66'],9:['M77 48C75 82 22 80 22 47C22 8 78 8 78 48C78 85 65 110 50 125']};
-let S={egg:[0,0],got:[[],[]],friend:[null,null],hatch:null,decks:{},recent:[[],[]],turn:0,stars:[0,0],done:0,rounds:0,help:true,snd:true},P=null,busy=false,count=0,timers=[],last=['',''],update=false,spoke=false,idle=Date.now();
+let S={egg:each(()=>0),got:each(()=>[]),friend:each(()=>null),hatch:null,decks:{},recent:each(()=>[]),turn:0,stars:each(()=>0),done:0,rounds:0,help:true,snd:true},P=null,busy=false,count=0,timers=[],last=[],update=false,spoke=false,idle=Date.now();
 const later=(f,t)=>timers.push(setTimeout(f,t)),clear=()=>{timers.forEach(clearTimeout);timers=[]};
 const save=()=>{try{localStorage.setItem(TEAM.key,JSON.stringify(S))}catch{}};
 const name=i=>NAMES[i];
@@ -230,7 +234,12 @@ const name=i=>NAMES[i];
 // The voice misreads Hebrew without vowel marks, so it gets every word with them. The screen does not.
 // A new spoken word must be added here.
 const VOWELS=Object.fromEntries(`כמה כַּמָּה|זה זֶה|ועוד וְעוֹד|עוד עוֹד|פחות פָּחוֹת|אפס אֶפֶס|אחת אַחַת|שתיים שְׁתַּיִם|שלוש שָׁלוֹשׁ|ארבע אַרְבַּע|חמש חָמֵשׁ|שש שֵׁשׁ|שבע שֶׁבַע|שמונה שְׁמוֹנֶה|תשע תֵּשַׁע|עשר עֶשֶׂר|שני שְׁנֵי|שלושה שְׁלוֹשָׁה|ארבעה אַרְבָּעָה|חמישה חֲמִשָּׁה|שישה שִׁשָּׁה|שבעה שִׁבְעָה|תשעה תִּשְׁעָה|עשרה עֲשָׂרָה|ברווז בַּרְוָז|אחד אֶחָד|ברווזים בַּרְוָזִים|הברווזים הַבַּרְוָזִים|הברווז הַבַּרְוָז|שוחים שׂוֹחִים|באגם בָּאֲגַם|באו בָּאוּ|יש יֵשׁ|עכשיו עַכְשָׁיו|אמא אִמָּא|ברווזה בַּרְוָזָה|ראתה רָאֲתָה|ואחר וְאַחַר|כך כָּךְ|היא הִיא|ביחד בְּיַחַד|היו הָיוּ|הלכו הָלְכוּ|לישון לִישׁוֹן|נשארו נִשְׁאֲרוּ|שיחקו שִׂחֲקוּ|לאכול לֶאֱכוֹל|מה מָה|חסר חָסֵר|פלוס פְּלוּס|או אוֹ|מינוס מִינוּס|יוצא יוֹצֵא|איזה אֵיזֶה|סימן סִימָן|מתאים מַתְאִים|קטן קָטָן|שווה שָׁוֶה|גדול גָּדוֹל|נכון נָכוֹן|לא לֹא|מספר מִסְפָּר|המספר הַמִּסְפָּר|בשורה בַּשּׁוּרָה|ציירי צַיְּרִי|את אֶת|פה פֹּה|מי מִי|ממי מִמִּי|יותר יוֹתֵר|צהובים צְהוּבִּים|ורודים וְרוּדִּים|הורודים הַוְּרוּדִּים|ובא וּבָא|ואחד וְאֶחָד|הלך הָלַךְ|איפה אֵיפֹה|בא בָּא|אחרי אַחֲרֵי|נקודות נְקוּדּוֹת|הכי הֲכִי|העיגול הָעִיגּוּל|המשולש הַמְּשׁוּלָּשׁ|הריבוע הָרִיבּוּעַ|הכוכב הַכּוֹכָב|הלב הַלֵּב|כמעט כִּמְעַט|ספרי סִפְרִי|ונסי וְנַסִּי|נסי נַסִּי|שוב שׁוּב|יופי יוֹפִי|מאוד מְאוֹד|מעולה מְעוּלֶּה|כל כֹּל|הכבוד הַכָּבוֹד|התור הַתּוֹר|של שֶׁל|קיבלה קִבְּלָה|כובע כּוֹבַע|חדש חָדָשׁ|בסירה בַּסִּירָה|לסירה לַסִּירָה|צריכים צְרִיכִים|להיות לִהְיוֹת|גררי גִּרְרִי|שחסר שֶׁחָסֵר|חסרים חֲסֵרִים|מדי מִדַּי|רעב רָעֵב|תני תְּנִי|לו לוֹ|עוגיות עוּגִיּוֹת|הוא הוּא|עדיין עֲדַיִן|מתחילים מַתְחִילִים|פוצצי פּוֹצְצִי|הבועות הַבּוּעוֹת|הבועה הַבּוּעָה|הזאת הַזֹּאת|ששוות שֶׁשָּׁווֹת|עם עִם|שימי שִׂימִי|משקולות מִשְׁקוֹלוֹת|בצד בַּצַּד|הריק הָרֵיק|עד עַד|שהמאזניים שֶׁהַמֹּאזְנַיִם|ישרים יְשָׁרִים|על עַל|קופץ קוֹפֵץ|קפיצה קְפִיצָה|קפיצות קְפִיצוֹת|הקפיצות הַקְּפִיצוֹת|שתי שְׁתֵּי|קדימה קָדִימָה|אחורה אֲחוֹרָה|לאן לְאָן|יגיע יַגִּיעַ|מצאי מִצְאִי|הזוגות הַזּוּגוֹת|לחצי לַחֲצִי|מהקטן מֵהַקָּטָן|לגדול לַגָּדוֹל|מהגדול מֵהַגָּדוֹל|לקטן לַקָּטָן|חברי חַבְּרִי|הנקודות הַנְּקוּדּוֹת|לפי לְפִי|הסדר הַסֵּדֶר|לך לָךְ|ביצה בֵּיצָה|עליה עָלֶיהָ|בקע בָּקַע|האוסף הָאוֹסֶף|פיראט פִּירָאט|נסיכה נְסִיכָה|חד חַד|קרן קֶרֶן|אסטרונאוט אַסְטְרוֹנָאוּט|גיבור גִּיבּוֹר|שף שֶׁף|בת בַּת|ים יָם|קוסם קוֹסֵם|דבורה דְּבוֹרָה|חיפושית חִיפּוּשִׁית|בלרינה בָּלֶרִינָה|דינוזאור דִּינוֹזָאוּר|אריה אַרְיֵה|פרפר פַּרְפַּר|שלג שֶׁלֶג|איש אִישׁ|רובוט רוֹבּוֹט|מזהב מִזָּהָב|צייר צַיֵּר|לחץ לְחַץ|ספור סְפוֹר|גרור גְּרוֹר|תן תֵּן|פוצץ פּוֹצֵץ|שים שִׂים|מצא מְצָא|חבר חַבֵּר|ונסה וְנַסֵּה|נסה נַסֵּה|לילה לַיְלָה|טוב טוֹב|גם גַּם|הולכים הוֹלְכִים|חלומות חֲלוֹמוֹת|מתוקים מְתוּקִים|נתראה נִתְרָאֶה|מחר מָחָר|בבוקר בַּבּוֹקֶר|${TEAM.say}`.split('|').map(x=>x.split(' ')));
-const vowels=t=>t.replace(/שמונה ברווזים|[א-ת]+(?:׳[א-ת]+)*/g,w=>w==='שמונה ברווזים'?'שְׁמוֹנָה בַּרְוָזִים':VOWELS[w]||w);
+const vowels=t=>{
+  // Typed names first, set aside so that the word list does not touch them
+  const l=(TEAM.said||[]).filter(x=>x[0]).sort((a,b)=>b[0].length-a[0].length);
+  l.forEach(([w],i)=>t=t.split(w).map((x,k,all)=>k<all.length-1?x+(/[א-ת]$/.test(x)||/^[א-ת]/.test(all[k+1])?w:String.fromCharCode(0xE000+i)):x).join(''));
+  return t.replace(/שמונה ברווזים|[א-ת]+(?:׳[א-ת]+)*/g,w=>w==='שמונה ברווזים'?'שְׁמוֹנָה בַּרְוָזִים':VOWELS[w]||w).replace(/[\uE000-\uE0FF]/g,c=>l[c.charCodeAt(0)-0xE000][1]);
+};
 // The texts speak to a girl; a boy gets them in masculine
 const MALE={ציירי:'צייר',לחצי:'לחץ',ספרי:'ספור',גררי:'גרור',תני:'תן',פוצצי:'פוצץ',שימי:'שים',מצאי:'מצא',חברי:'חבר',ונסי:'ונסה',נסי:'נסה',מוכנה:'מוכן'};
 const he=(t,who=S.turn)=>TEAM.boy[who]?t.replace(/[א-ת]+/g,w=>MALE[w]||w):t;
@@ -300,7 +309,7 @@ const EX={
   },
   // Younger player
   trace(){const a=deal('trace',9);return{a,r:a,c:[],eq:[a],q:`ציירי את המספר ${NUM[a]}`}},
-  count(){const m=TEAM.five?10:6,a=deal('count',m);return{a,d:'count',r:a,c:choices(a,1,Math.min(10,m+1),3),eq:['?'],q:'כמה ברווזים יש פה?'}},
+  count(){const m=level()===2?10:6,a=deal(m===10?'count10':'count',m);return{a,d:'count',r:a,c:choices(a,1,Math.min(10,m+1),3),eq:['?'],q:'כמה ברווזים יש פה?'}},
   more(){
     const a=1+R(4),less=R(2);let b;do b=1+R(4);while(b===a);
     return{a,b,d:'more',r:(a>b)!==!!less?0:1,c:[0,1],btn:n=>pic(n),aria:n=>['צהובים','ורודים'][n],q:`ממי יש ${less?'פחות':'יותר'}? צהובים או ורודים?`};
@@ -384,7 +393,7 @@ const PICS=[
 Object.assign(EX,{
   // Older: bring exactly the missing ducks into the boat
   boat(){
-    const p=S.turn?sum('+',3,6):sum('+',5,10),{a,b,v}=p;
+    const p=level()?sum('+',3,6):sum('+',5,10),{a,b,v}=p;
     return{a,b,r:b,c:[],check:true,eq:[a,'+','?','=',v],q:`בסירה צריכים להיות ${DK(v)}. גררי לסירה את מי שחסר`,play(){
       const slot=i=>[27+i%5*11.5,i<5?47:59],crew=[];
       for(let i=0;i<a;i++)put(art(duck(...Y)),...slot(i),.13,'');
@@ -446,7 +455,7 @@ Object.assign(EX,{
     }};
   },
   bubbles(){
-    const who=S.turn,v=who?deal('bub',9):4+R(6),near=()=>{let n;do n=who?1+R(9):Math.max(2,Math.min(9,v-2+R(5)));while(n===v);return n};
+    const who=level(),v=who?deal('bub',9):4+R(6),near=()=>{let n;do n=who?1+R(9):Math.max(2,Math.min(9,v-2+R(5)));while(n===v);return n};
     const good=who?Array(4).fill(v):shuffle(sums(v)).slice(0,4),bad=Array.from({length:4},()=>{const n=near();return who?n:sums(n)[R(sums(n).length)]});
     return{a:v,r:v,c:[],eq:[v],q:who?`פוצצי את כל הבועות עם המספר ${NUM[v]}`:`פוצצי את כל הבועות ששוות ${NUM[v]}`,play(){
       const spots=shuffle(Array.from({length:9},(_,i)=>[18+i%3*32,17+Math.floor(i/3)*28]));let left=good.length;
@@ -463,11 +472,11 @@ Object.assign(EX,{
     }};
   },
   jump(){
-    const who=S.turn,back=!who&&R(2),b=who?1+R(TEAM.five?4:3):2+R(4),a=back?b+R(11-b):R(11-b),r=back?a-b:a+b;
+    const who=level(),me0=S.turn,back=!who&&R(2),b=who?1+R(who===2?4:3):2+R(4),a=back?b+R(11-b):R(11-b),r=back?a-b:a+b;
     return{a,b,op:back?'−':'+',r,c:[],eq:who?[]:[a,back?'−':'+',b,'=','?'],q:`הברווז על המספר ${NUM[a]}. הוא קופץ ${JMP(b)} ${back?'אחורה':'קדימה'}. לאן הוא יגיע?`,play(){
       const at=i=>[4.8+i*9.04,60],to=i=>[at(i)[0],47.5],arcs=put('',0,0,1,'');
       const pads=Array.from({length:11},(_,i)=>put('<rect x="-4.500" y="-24" width="9" height="44" fill="transparent"/><ellipse rx="4.300" ry="5.600" cy="1" fill="#2c8f4e"/><ellipse rx="4.300" ry="5.200" fill="'+(i===a?'#ffd23c':'#5fc46b')+'"/>'+T(i,i>9?5.4:6.4),...at(i),1,'it',i));
-      const me=put(`<g transform="scale(${back?1:-1} 1)">${art(hero(who))}</g>`,...to(a),.13,'');me.style.pointerEvents='none';
+      const me=put(`<g transform="scale(${back?1:-1} 1)">${art(hero(me0))}</g>`,...to(a),.13,'');me.style.pointerEvents='none';
       hands(g=>{
         if(+g.dataset.n!==r){
           shake(g);oops('כמעט! ספרי את הקפיצות');
@@ -479,11 +488,11 @@ Object.assign(EX,{
     }};
   },
   memory(){
-    const who=S.turn,n=who&&!TEAM.five?3:4,vals=shuffle(who?[1,2,3,4,5,6]:[3,4,5,6,7,8,9]).slice(0,n);
+    const who=level(),n=who===1?3:4,vals=shuffle(who?[1,2,3,4,5,6]:[3,4,5,6,7,8,9]).slice(0,n);
     const cards=shuffle(vals.flatMap(v=>[[v,T(v,17)],[v,who?`<g transform="translate(-11 -11) scale(.22)">${dotPic(v).replace(/<\/?svg[^>]*>/g,'')}</g>`:T(sums(v)[R(sums(v).length)],8)]]));
     return{a:vals[0],b:vals[1],r:vals[2],c:[],q:'מצאי את הזוגות',play(){
       const w=n===3?27:21.5,open=[];let left=n,wait=false;
-      const back=`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="4" fill="${COL[who]}"/><g transform="scale(.15)">${art(duck('#fff','#e6dcff'))}</g>`,face=(f,c='#fff')=>`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="4" fill="${c}"/>${f}`;
+      const back=`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="4" fill="${COL[S.turn]}"/><g transform="scale(.15)">${art(duck('#fff','#e6dcff'))}</g>`,face=(f,c='#fff')=>`<rect x="${-w/2}" y="-18" width="${w}" height="36" rx="4" fill="${c}"/>${f}`;
       cards.forEach(([v,f],i)=>{const g=put(back,50+(i%n-(n-1)/2)*(w+2.5),25+Math.floor(i/n)*40,1,'it',v);g.f=f});
       hands(g=>{
         if(wait||g.up)return;g.up=true;g.innerHTML=face(g.f);open.push(g);tone([500]);if(who)speak(NUM[g.dataset.n]);
@@ -494,10 +503,10 @@ Object.assign(EX,{
     }};
   },
   order(){
-    const who=S.turn,down=!who&&R(2),l=who&&!TEAM.five?[1,2,3,4,5]:shuffle([0,1,2,3,4,5,6,7,8,9,10]).slice(0,5).sort((a,b)=>down?b-a:a-b);
+    const who=level(),down=!who&&R(2),l=who===1?[1,2,3,4,5]:shuffle([0,1,2,3,4,5,6,7,8,9,10]).slice(0,5).sort((a,b)=>down?b-a:a-b);
     return{a:l[0],b:l[1],r:l[4],c:[],q:down?'לחצי על הברווזים מהגדול לקטן':'לחצי על הברווזים מהקטן לגדול',play(){
       const spots=shuffle([[17,20],[50,15],[83,20],[33,46],[67,46]]);let i=0;
-      put(art(hero(who)),11,76,.2,'');
+      put(art(hero(S.turn)),11,76,.2,'');
       l.forEach((n,j)=>put(art(duck(...[Y,K,B][j%3]))+`<circle cx="12" cy="22" r="25" fill="#fff"/>`+T(n,34,12,22),...spots[j],.22,'it',n));
       hands(g=>{
         if(g.off)return;
@@ -508,7 +517,7 @@ Object.assign(EX,{
     }};
   },
   connect(){
-    const who=S.turn,k=deal('pic',PICS.length)-1,[color,pts,extra='']=PICS[k],n=pts.length,label=i=>who?i+1:n-i;
+    const who=level(),k=deal('pic',PICS.length)-1,[color,pts,extra='']=PICS[k],n=pts.length,label=i=>who?i+1:n-i;
     return{a:k,r:k,c:[],q:who?'חברי את הנקודות לפי הסדר':'חברי את הנקודות מהגדול לקטן',play(){
       let i=0;const cx=pts.reduce((t,p)=>t+p[0],0)/n,cy=pts.reduce((t,p)=>t+p[1],0)/n;
       put('<rect x="1" y="1" width="98" height="88" rx="6" fill="#fff"/>',0,0,1,'');
@@ -529,11 +538,11 @@ Object.assign(EX,{
 });
 const KINDS=[
   ['boat','scale','bubbles','jump','memory','order','connect','boat','scale','bubbles','jump','add','sub','miss','story','sign','cmp','truth','seq'],
-  ['feed','bubbles','jump','memory','order','connect','feed','bubbles','connect','trace','trace','count','more','one','find','next','dots','pat','size','shape']];
-if(TEAM.five)KINDS[1]=['feed','bubbles','jump','memory','order','connect','feed','bubbles','jump','boat','small','small','one','trace','count','more','next','dots','pat','shape'];
+  ['feed','bubbles','jump','memory','order','connect','feed','bubbles','connect','trace','trace','count','more','one','find','next','dots','pat','size','shape'],
+  ['feed','bubbles','jump','memory','order','connect','feed','bubbles','jump','boat','small','small','one','trace','count','more','next','dots','pat','shape']];
 function make(who,kind){
   // No kind comes back until five others were played
-  const l=KINDS[who].filter(k=>!S.recent[who].includes(k)),k=kind||l[R(l.length)];
+  const l=KINDS[TEAM.level[who]].filter(k=>!S.recent[who].includes(k)),k=kind||l[R(l.length)];
   return{k,b:0,...EX[k]()};
 }
 const words=()=>he(P.q);
@@ -542,7 +551,7 @@ const Y=['#ffd23c','#f5ae14'],K=['#ff9a8f','#f0685b'];
 const EGG=5;
 function progress(who){$('prog').innerHTML=Array.from({length:EGG},(_,i)=>`<i class="${i<S.egg[who]?'on':''}"></i>`).join('')+`<svg viewBox="0 0 100 110">${eggSvg(who,S.egg[who])}</svg>`}
 function controls(){
-  $('pl').innerHTML=[0,1].map(i=>`<button data-i="${i}" style="--p:${COL[i]}" aria-pressed="${i===S.turn}"><svg viewBox="0 0 100 100" aria-hidden="true">${girl(i)}</svg><span></span></button>`).join('');
+  $('pl').innerHTML=each((_,i)=>i).map(i=>`<button data-i="${i}" style="--p:${COL[i]}" aria-pressed="${i===S.turn}"><svg viewBox="0 0 100 100" aria-hidden="true">${girl(i)}</svg><span></span></button>`).join('');
   $('pl').querySelectorAll('span').forEach((e,i)=>e.textContent=NAMES[i]+' '+S.stars[i]);
   $('help').setAttribute('aria-pressed',S.help);$('snd').setAttribute('aria-pressed',S.snd);
   progress(S.turn);
@@ -589,7 +598,7 @@ function draw(){
   pl.toggleAttribute('hidden',!P.play);pl.innerHTML='';pl.onpointerdown=pl.onpointermove=pl.onpointerup=pl.onpointercancel=null;
   $('scene').className=P.play?'game':'';$('app').className=P.play?'wide':'';
   pond();
-  if(P.play)P.play();else if(k==='trace')board();else if(P.d&&(S.help||S.turn===1))ducks();
+  if(P.play)P.play();else if(k==='trace')board();else if(P.d&&(S.help||level()))ducks();
 }
 
 let dots=[],line=null,strokes=0;
@@ -635,7 +644,7 @@ function right(){
     show();number();
   }
   const full=S.egg[who]>=EGG,wait=2300+(P.d?Math.max(P.a,P.b)*160:0);
-  S.turn=1-who;if(full){S.egg[who]=0;S.hatch=who}
+  S.turn=(who+1)%N;if(full){S.egg[who]=0;S.hatch=who}
   save();later(full?hatch:turn,wait);
 }
 $('ans').onclick=e=>{
@@ -735,6 +744,7 @@ function night(){
 }
 setInterval(()=>{if($('night').hidden){if(asleep()&&!$('card').hidden)night()}else if(!asleep()){$('night').hidden=true;start()}},20000);
 
+// SETUP-HERE (only on the page where the players are typed in, see teams.py)
 // Updates: look for a newer V, then reload between turns so no exercise is cut off
 async function check(){
   try{
@@ -754,7 +764,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 
 try{const o=JSON.parse(localStorage.getItem(TEAM.key));if(o)S={...S,...o}}catch{}
 controls();
-if(asleep())night();else start();
+if(typeof setup==='function'&&!PLAYERS.length)setup();else if(asleep())night();else start();
 }
 </script>
 </body>
